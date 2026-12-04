@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!--
+作者: 白赜宇
+创建时间: 2026-11-26 21:44
+使用模型: Trae AI Assistant（DeepSeek-V4.1-Flash）
+功能: 闲鱼风格 AI 在线客服页，接入本地 8503 后端 /api/service-chat，支持商品上下文咨询与会话续聊
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffd400">
+<meta name="author" content="bzy">
+<meta name="description" content="闲鱼三级项目 · AI 在线客服，作者 bzy（白赜宇）">
+<title>AI 在线客服 · 闲鱼 | bzy 网页元素设计</title>
+<link rel="stylesheet" href="baiyuzheyu.css">
+
+
+</head>
+<body class="bzy-body bzy-pg-page">
+
+<div class="bzy-phone bzy-pg-phone">
+  <span class="bzy-phone__notch" aria-hidden="true"></span>
+
+  <div class="bzy-phone__screen">
+
+    <!-- 状态栏 -->
+    <div class="bzy-statusbar">
+      <span class="bzy-statusbar__time" data-bzy-clock>21:44</span>
+      <span class="bzy-statusbar__right">
+        <span class="bzy-statusbar__net">5G</span>
+        <svg class="bzy-statusbar__icon" width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.42"/>
+          <rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/>
+          <path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" opacity="0.42"/>
+        </svg>
+      </span>
+    </div>
+
+    <!-- 顶栏 -->
+    <header class="bzy-pg-head">
+      <a class="bzy-pg-head__back" href="index.html" aria-label="返回首页">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12.5 4 6.6 10l5.9 6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <h1 class="bzy-pg-head__title">在线客服</h1>
+      <div class="bzy-pg-head__extra">
+        <a id="bzy_homeLink" class="bzy-pg-head__home" href="index.html">← 返回首页</a>
+      </div>
+    </header>
+
+    <!-- 客服主体 -->
+    <div class="bzy-sv-agent">
+      <span class="bzy-sv-agent__avatar">七</span>
+      <div>
+        <div class="bzy-sv-agent__name">小七 · 闲鱼 AI 客服</div>
+        <div class="bzy-sv-agent__status" data-bzy-status>
+          <span class="bzy-sv-agent__dot"></span><span>正在连接…</span>
+        </div>
+      </div>
+      <button class="bzy-sv-agent__tag" type="button" data-bzy-reset>新会话</button>
+    </div>
+
+    <!-- 商品上下文 -->
+    <div class="bzy-sv-context" data-bzy-context hidden></div>
+
+    <main class="bzy-main bzy-sv-list" data-bzy-chat>
+      <div class="bzy-sv-notice">以下内容由 AI 生成，仅供交易参考</div>
+    </main>
+
+    <!-- 快捷提问 -->
+    <div class="bzy-sv-quick" data-bzy-quick></div>
+
+    <!-- 输入栏 -->
+    <div class="bzy-sv-inputbar">
+      <button class="bzy-sv-imgbtn" type="button" data-bzy-pick aria-label="发送图片识别商品">
+        <svg width="19" height="19" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M3 7.4h2.6l1.3-2h8.2l1.3 2H19a1.6 1.6 0 0 1 1.6 1.6v7.2A1.6 1.6 0 0 1 19 18.8H3a1.6 1.6 0 0 1-1.6-1.6V9A1.6 1.6 0 0 1 3 7.4Z" stroke-linejoin="round"/>
+          <circle cx="11" cy="13" r="3.1"/>
+        </svg>
+      </button>
+      <input class="bzy-sv-file" type="file" accept="image/*" data-bzy-file aria-label="选择图片">
+      <input class="bzy-sv-input" type="text" data-bzy-input placeholder="问问小七：怎么退货 / 能包邮吗…"
+             maxlength="300" autocomplete="off">
+      <button class="bzy-sv-send" type="button" data-bzy-send>发送</button>
+    </div>
+
+    <!-- 冒泡提示 -->
+    <div class="bzy-toast" data-bzy-toastbox></div>
+  </div>
+</div>
+
+<script src="js/bzy-data.js"></script>
+<script src="js/bzy-auth.js"></script>
+<script src="js/bzy-pages.js"></script>
+<script src="js/bzy-service.js"></script>
+</body>
+</html>

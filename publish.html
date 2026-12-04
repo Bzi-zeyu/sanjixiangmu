@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!--
+作者: 白赜宇
+创建时间: 2026-11-26 21:46
+使用模型: Trae AI Assistant（DeepSeek-V4.1-Flash）
+功能: 闲鱼「发闲置」表单页——仿图二布局：首图 + 描述 + AI帮你写 + 价格/发货方式/位置，右上角黄色发布按钮
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffd400">
+<meta name="author" content="bzy">
+<meta name="description" content="闲鱼三级项目 · 发闲置，作者 bzy（白赜宇）">
+<title>发闲置 · 闲鱼 | bzy 网页元素设计</title>
+<link rel="stylesheet" href="baiyuzheyu.css">
+
+
+</head>
+<body class="bzy-body bzy-pg-page">
+
+<div class="bzy-phone bzy-pg-phone">
+  <span class="bzy-phone__notch" aria-hidden="true"></span>
+
+  <div class="bzy-phone__screen">
+
+    <!-- 状态栏 -->
+    <div class="bzy-statusbar">
+      <span class="bzy-statusbar__time" data-bzy-clock>15:00</span>
+      <span class="bzy-statusbar__right">
+        <span class="bzy-statusbar__net">5G</span>
+        <svg class="bzy-statusbar__icon" width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.42"/>
+          <rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/>
+          <path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" opacity="0.42"/>
+        </svg>
+      </span>
+    </div>
+
+    <!-- 顶栏：X + 发闲置 + 黄色发布按钮 -->
+    <header class="bzy-pub-top">
+      <a class="bzy-pub-close" href="sell.html" aria-label="返回">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </a>
+      <h1 class="bzy-pub-title">发闲置</h1>
+      <button class="bzy-pub-submit" type="submit" form="bzy_pub_form">发布</button>
+    </header>
+
+    <main class="bzy-main bzy-pub-main">
+
+      <!-- 未登录提示 -->
+      <section class="bzy-pg-gate" data-bzy-gate hidden>
+        <span class="bzy-pg-gate__icon">🔒</span>
+        <h2 class="bzy-pg-gate__title">登录后才能发闲置</h2>
+        <p class="bzy-pg-gate__desc">登录后会自动回到这个页面。</p>
+        <a class="bzy-pg-btn bzy-pg-btn--brand bzy-pg-btn--block" href="login.html?next=publish.html">去登录</a>
+      </section>
+
+      <form id="bzy_pub_form" class="bzy-pub-form" data-bzy-publish-form hidden novalidate>
+
+        <!-- 首图 + 描述 -->
+        <section class="bzy-pub-card">
+          <div class="bzy-pub-imgs" data-bzy-imgs>
+            <button class="bzy-pub-img-add" type="button" data-bzy-pickimg>
+              <span>+</span>
+              <small>添加优质<br>首图更吸引人~</small>
+            </button>
+          </div>
+
+          <textarea class="bzy-pub-desc" name="desc" maxlength="500"
+                    placeholder="描述一下宝贝的品牌型号、货品来源…"></textarea>
+
+          <div class="bzy-pub-foot">
+            <span class="bzy-pub-note">ⓘ AI 生成仅供参考，<u>查看须知 ›</u></span>
+            <span class="bzy-pub-ai" data-bzy-toast="AI 帮你写：演示占位">✦ AI 帮你写 ›</span>
+          </div>
+        </section>
+
+        <!-- 标题（隐藏字段，发布时用首图标题占位） -->
+        <input type="hidden" name="title" data-bzy-title>
+
+        <!-- 价格 / 发货方式 / 所在位置 -->
+        <section class="bzy-pub-card bzy-pub-rows">
+          <button class="bzy-pub-row" type="button" data-bzy-row-price>
+            <span>价格</span>
+            <span class="bzy-pub-row__val"><b data-bzy-price-text>¥0.00</b> ›</span>
+          </button>
+          <button class="bzy-pub-row" type="button" data-bzy-toast="发货方式：演示占位">
+            <span>发货方式</span>
+            <span class="bzy-pub-row__val bzy-pub-row__val--muted">包邮 ›</span>
+          </button>
+          <button class="bzy-pub-row" type="button" data-bzy-toast="所在位置：演示占位">
+            <span>所在位置</span>
+            <span class="bzy-pub-row__val bzy-pub-row__val--muted">大连 旅顺口区 ›</span>
+          </button>
+
+          <!-- 价格输入（点价格行后展开） -->
+          <div class="bzy-pub-pricebox" data-bzy-pricebox hidden>
+            <label>出手价（元）</label>
+            <input type="number" name="price" min="1" step="1" inputmode="numeric" placeholder="请输入价格">
+          </div>
+
+          <!-- 成色 -->
+          <div class="bzy-pub-row" data-bzy-condition-row>
+            <span>成色</span>
+          </div>
+          <div class="bzy-pub-chips" data-bzy-condition>
+            <span class="bzy-pub-chip" data-bzy-value="全新">全新</span>
+            <span class="bzy-pub-chip bzy-pub-chip--on" data-bzy-value="99新">99新</span>
+            <span class="bzy-pub-chip" data-bzy-value="95新">95新</span>
+            <span class="bzy-pub-chip" data-bzy-value="9成新">9成新</span>
+            <span class="bzy-pub-chip" data-bzy-value="8成新及以下">8成新及以下</span>
+          </div>
+
+          <!-- 分类 -->
+          <div class="bzy-pub-row">
+            <span>分类</span>
+          </div>
+          <div class="bzy-pub-chips" data-bzy-category>
+            <span class="bzy-pub-chip bzy-pub-chip--on" data-bzy-value="手机数码">手机数码</span>
+            <span class="bzy-pub-chip" data-bzy-value="图书教材">图书教材</span>
+            <span class="bzy-pub-chip" data-bzy-value="服饰鞋包">服饰鞋包</span>
+            <span class="bzy-pub-chip" data-bzy-value="乐器">乐器</span>
+            <span class="bzy-pub-chip" data-bzy-value="潮玩手办">潮玩手办</span>
+            <span class="bzy-pub-chip" data-bzy-value="其他闲置">其他闲置</span>
+          </div>
+        </section>
+
+        <a id="bzy_homeLink" class="bzy-pub-back" href="sell.html">← 返回</a>
+      </form>
+    </main>
+
+    <!-- 冒泡提示 -->
+    <div class="bzy-toast" data-bzy-toastbox></div>
+  </div>
+</div>
+
+<script src="js/bzy-data.js"></script>
+<script src="js/bzy-auth.js"></script>
+<script src="js/bzy-pages.js"></script>
+<script src="js/bzy-publish.js"></script>
+</body>
+</html>

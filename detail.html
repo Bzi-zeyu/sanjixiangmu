@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!--
+作者: 白赜宇
+创建时间: 2026-11-26 21:40
+使用模型: Trae AI Assistant（DeepSeek-V4.1-Flash）
+功能: 闲鱼风格商品详情页，读取 ?id= 渲染商品、卖家、保障与推荐，可一键进入 AI 客服咨询
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffd400">
+<meta name="author" content="bzy">
+<meta name="description" content="闲鱼三级项目 · 商品详情页，作者 bzy（白赜宇）">
+<title>商品详情 · 闲鱼 | bzy 网页元素设计</title>
+<link rel="stylesheet" href="baiyuzheyu.css">
+
+
+</head>
+<body class="bzy-body bzy-pg-page">
+
+<div class="bzy-phone bzy-pg-phone">
+  <span class="bzy-phone__notch" aria-hidden="true"></span>
+
+  <div class="bzy-phone__screen">
+
+    <!-- 状态栏 -->
+    <div class="bzy-statusbar">
+      <span class="bzy-statusbar__time" data-bzy-clock>21:40</span>
+      <span class="bzy-statusbar__right">
+        <span class="bzy-statusbar__net">5G</span>
+        <svg class="bzy-statusbar__icon" width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.42"/>
+          <rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/>
+          <path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" opacity="0.42"/>
+        </svg>
+      </span>
+    </div>
+
+    <!-- 顶栏 -->
+    <header class="bzy-pg-head">
+      <a class="bzy-pg-head__back" href="index.html" aria-label="返回首页">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12.5 4 6.6 10l5.9 6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <h1 class="bzy-pg-head__title">商品详情</h1>
+      <div class="bzy-pg-head__extra">
+        <a id="bzy_homeLink" class="bzy-pg-head__home" href="index.html">← 返回首页</a>
+      </div>
+    </header>
+
+    <!-- 详情内容 -->
+    <main class="bzy-main bzy-pg-main" data-bzy-detail>
+      <div class="bzy-pg-empty"><i>⏳</i>正在加载商品…</div>
+    </main>
+
+    <!-- 底部操作栏 -->
+    <div class="bzy-dt-bar">
+      <div class="bzy-dt-bar__ico" data-bzy-fav role="button" aria-label="收藏">
+        <svg width="21" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M11 18.6S3.4 14.1 3.4 8.7A4.1 4.1 0 0 1 11 6.4a4.1 4.1 0 0 1 7.6 2.3c0 5.4-7.6 9.9-7.6 9.9Z" stroke-linejoin="round"/>
+        </svg>
+        <span data-bzy-fav-text>收藏</span>
+      </div>
+
+      <a class="bzy-dt-bar__ico" href="service.html" data-bzy-service-link>
+        <svg width="21" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M3 6.6A2.6 2.6 0 0 1 5.6 4h10.8A2.6 2.6 0 0 1 19 6.6v6.8a2.6 2.6 0 0 1-2.6 2.6H9.4L5 19.4v-3.4H5.6A2.6 2.6 0 0 1 3 13.4V6.6Z" stroke-linejoin="round"/>
+        </svg>
+        <span>客服</span>
+      </a>
+
+      <div class="bzy-dt-bar__btns">
+        <button class="bzy-dt-bar__btn bzy-dt-bar__btn--want" type="button" data-bzy-want>我想要</button>
+        <a class="bzy-dt-bar__btn bzy-dt-bar__btn--chat" href="service.html" data-bzy-chat>聊一聊</a>
+      </div>
+    </div>
+
+    <!-- 冒泡提示 -->
+    <div class="bzy-toast" data-bzy-toastbox></div>
+  </div>
+</div>
+
+<script src="js/bzy-data.js"></script>
+<script src="js/bzy-auth.js"></script>
+<script src="js/bzy-pages.js"></script>
+<script src="js/bzy-detail.js"></script>
+</body>
+</html>

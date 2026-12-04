@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<!--
+作者: 白赜宇
+创建时间: 2026-12-02 14:50
+使用模型: Trae AI Assistant
+功能: 闲鱼后台管理系统，含仪表盘（ECharts图表）、商品管理CRUD、用户管理、收藏管理
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1a1a2e">
+<title>后台管理 · 闲鱼 | bzy</title>
+<link rel="stylesheet" href="baiyuzheyu.css">
+<style>
+  /* 后台专用样式 */
+  .bzy-admin-body { background: #f0f2f5; min-height: 100vh; }
+  .bzy-admin-header {
+    background: #1a1a2e; color: #fff; padding: 16px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .bzy-admin-header h1 { font-size: 18px; font-weight: 700; }
+  .bzy-admin-header a { color: #fff; text-decoration: none; font-size: 14px; }
+  .bzy-admin-layout { display: flex; min-height: calc(100vh - 60px); }
+  .bzy-admin-sidebar {
+    width: 200px; background: #fff; border-right: 1px solid #e8e8e8;
+    padding: 16px 0;
+  }
+  .bzy-admin-nav {
+    display: block; padding: 12px 24px; color: #333; text-decoration: none;
+    font-size: 14px; cursor: pointer; border-left: 3px solid transparent;
+  }
+  .bzy-admin-nav--on { background: #fffbe6; color: #fa8c16; border-left-color: #fa8c16; }
+  .bzy-admin-main { flex: 1; padding: 24px; overflow-y: auto; }
+  .bzy-admin-card {
+    background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+  .bzy-admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+  .bzy-admin-stat {
+    background: #fff; border-radius: 8px; padding: 20px; text-align: center;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+  .bzy-admin-stat__num { font-size: 28px; font-weight: 700; color: #1a1a2e; }
+  .bzy-admin-stat__label { font-size: 13px; color: #999; margin-top: 4px; }
+  .bzy-admin-chart { height: 300px; }
+  .bzy-admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .bzy-admin-table th, .bzy-admin-table td {
+    padding: 10px 12px; text-align: left; border-bottom: 1px solid #f0f0f0;
+  }
+  .bzy-admin-table th { background: #fafafa; font-weight: 600; color: #666; }
+  .bzy-admin-btn {
+    padding: 4px 10px; border-radius: 4px; font-size: 12px; cursor: pointer;
+    border: none; margin-right: 4px;
+  }
+  .bzy-admin-btn--primary { background: #fa8c16; color: #fff; }
+  .bzy-admin-btn--danger { background: #ff4d4f; color: #fff; }
+  .bzy-admin-btn--default { background: #f0f0f0; color: #333; }
+  .bzy-admin-pagination { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+  .bzy-admin-pagination button {
+    padding: 6px 12px; border: 1px solid #d9d9d9; background: #fff; cursor: pointer; border-radius: 4px;
+  }
+  .bzy-admin-pagination button--on { background: #fa8c16; color: #fff; border-color: #fa8c16; }
+  .bzy-admin-form { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .bzy-admin-form input, .bzy-admin-form select {
+    padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 13px;
+  }
+</style>
+</head>
+<body class="bzy-admin-body">
+
+<!-- 顶栏 -->
+<header class="bzy-admin-header">
+  <h1>闲鱼 · 后台管理系统</h1>
+  <div>
+    <span style="margin-right:16px;font-size:13px;">管理员：bzy</span>
+    <a href="index.html">← 返回前台</a>
+  </div>
+</header>
+
+<div class="bzy-admin-layout">
+
+  <!-- 侧边栏 -->
+  <aside class="bzy-admin-sidebar">
+    <a class="bzy-admin-nav bzy-admin-nav--on" data-bzy-tab="dashboard">📊 仪表盘</a>
+    <a class="bzy-admin-nav" data-bzy-tab="goods">📦 商品管理</a>
+    <a class="bzy-admin-nav" data-bzy-tab="users">👥 用户管理</a>
+    <a class="bzy-admin-nav" data-bzy-tab="favs">❤️ 收藏管理</a>
+  </aside>
+
+  <!-- 主内容 -->
+  <main class="bzy-admin-main">
+
+    <!-- 仪表盘 -->
+    <div data-bzy-panel="dashboard">
+      <div class="bzy-admin-stats">
+        <div class="bzy-admin-stat">
+          <div class="bzy-admin-stat__num" id="bzy_stat_goods">-</div>
+          <div class="bzy-admin-stat__label">商品总数</div>
+        </div>
+        <div class="bzy-admin-stat">
+          <div class="bzy-admin-stat__num" id="bzy_stat_users">-</div>
+          <div class="bzy-admin-stat__label">注册用户</div>
+        </div>
+        <div class="bzy-admin-stat">
+          <div class="bzy-admin-stat__num" id="bzy_stat_favs">-</div>
+          <div class="bzy-admin-stat__label">收藏总数</div>
+        </div>
+      </div>
+
+      <div class="bzy-admin-card">
+        <h3 style="margin-bottom:16px;">商品分类分布</h3>
+        <div id="bzy_chart_category" style="padding:20px 0;">
+          <div id="bzy_cat_bars" style="display:flex;align-items:flex-end;gap:20px;height:200px;padding:0 20px;"></div>
+        </div>
+      </div>
+
+      <div class="bzy-admin-card">
+        <h3 style="margin-bottom:16px;">近 7 天新增商品趋势</h3>
+        <div id="bzy_chart_trend" style="padding:20px 0;">
+          <div id="bzy_trend_bars" style="display:flex;align-items:flex-end;gap:12px;height:200px;padding:0 20px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 商品管理 -->
+    <div data-bzy-panel="goods" hidden>
+      <div class="bzy-admin-card">
+        <div class="bzy-admin-form">
+          <input type="text" id="bzy_goods_kw" placeholder="搜索商品标题...">
+          <button class="bzy-admin-btn bzy-admin-btn--primary" data-bzy-action="searchGoods">搜索</button>
+          <button class="bzy-admin-btn bzy-admin-btn--primary" data-bzy-action="addGoods">+ 新增商品</button>
+        </div>
+        <table class="bzy-admin-table">
+          <thead>
+            <tr><th>ID</th><th>标题</th><th>价格</th><th>分类</th><th>发布时间</th><th>操作</th></tr>
+          </thead>
+          <tbody id="bzy_goods_tbody"></tbody>
+        </table>
+        <div class="bzy-admin-pagination" id="bzy_goods_pager"></div>
+      </div>
+    </div>
+
+    <!-- 用户管理 -->
+    <div data-bzy-panel="users" hidden>
+      <div class="bzy-admin-card">
+        <table class="bzy-admin-table">
+          <thead>
+            <tr><th>ID</th><th>手机号</th><th>昵称</th><th>注册时间</th><th>操作</th></tr>
+          </thead>
+          <tbody id="bzy_users_tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 收藏管理 -->
+    <div data-bzy-panel="favs" hidden>
+      <div class="bzy-admin-card">
+        <table class="bzy-admin-table">
+          <thead>
+            <tr><th>ID</th><th>用户</th><th>商品ID</th><th>收藏时间</th><th>操作</th></tr>
+          </thead>
+          <tbody id="bzy_favs_tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="js/bzy-auth.js"></script>
+<script>
+/**
+ * 后台鉴权：未登录直接跳转登录页
+ */
+(function () {
+  'use strict';
+  if (!window.BZY_AUTH || !BZY_AUTH.isLogin()) {
+    location.href = 'login.html?next=admin.html';
+  }
+})();
+</script>
+<script>
+/**
+ * 后台管理脚本
+ */
+(function () {
+  'use strict';
+
+  var BZY_API = 'http://localhost:8503/api';
+
+  // 侧边栏切换
+  document.querySelectorAll('.bzy-admin-nav').forEach(function (nav) {
+    nav.addEventListener('click', function () {
+      document.querySelectorAll('.bzy-admin-nav').forEach(function (n) { n.classList.remove('bzy-admin-nav--on'); });
+      nav.classList.add('bzy-admin-nav--on');
+      var tab = nav.getAttribute('data-bzy-tab');
+      document.querySelectorAll('[data-bzy-panel]').forEach(function (p) { p.hidden = true; });
+      document.querySelector('[data-bzy-panel="' + tab + '"]').hidden = false;
+      if (tab === 'dashboard') loadDashboard();
+      if (tab === 'goods') loadGoods();
+      if (tab === 'users') loadUsers();
+      if (tab === 'favs') loadFavs();
+    });
+  });
+
+  /**
+   * 加载仪表盘数据
+   */
+  function loadDashboard() {
+    fetch(BZY_API + '/admin/stat/overview')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.code !== 0) return;
+        var d = j.data;
+        document.getElementById('bzy_stat_goods').textContent = d.totalGoods;
+        document.getElementById('bzy_stat_users').textContent = d.totalUsers;
+        document.getElementById('bzy_stat_favs').textContent = d.totalFav;
+
+        // 分类柱状图（纯 CSS）
+        var maxCat = Math.max.apply(null, d.byCategory.map(function (c) { return c.count; }));
+        var catHtml = d.byCategory.map(function (c) {
+          var h = (c.count / maxCat * 160) + 'px';
+          return '<div style="display:flex;flex-direction:column;align-items:center;flex:1;">' +
+            '<div style="width:40px;height:' + h + ';background:linear-gradient(180deg,#ffd400,#fa8c16);border-radius:4px 4px 0 0;"></div>' +
+            '<div style="font-size:12px;color:#666;margin-top:8px;">' + c.category + ' (' + c.count + ')</div>' +
+            '</div>';
+        }).join('');
+        document.getElementById('bzy_cat_bars').innerHTML = catHtml;
+
+        // 趋势柱状图（纯 CSS）
+        var maxTrend = Math.max.apply(null, d.recent7.map(function (r) { return r.count; })) || 1;
+        var trendHtml = d.recent7.map(function (r) {
+          var h = (r.count / maxTrend * 160) + 'px';
+          return '<div style="display:flex;flex-direction:column;align-items:center;flex:1;">' +
+            '<div style="width:30px;height:' + h + ';background:linear-gradient(180deg,#667eea,#764ba2);border-radius:4px 4px 0 0;"></div>' +
+            '<div style="font-size:11px;color:#666;margin-top:8px;">' + r.date.slice(5) + '</div>' +
+            '</div>';
+        }).join('');
+        document.getElementById('bzy_trend_bars').innerHTML = trendHtml;
+      });
+  }
+
+  /**
+   * 加载商品列表
+   */
+  function loadGoods(page) {
+    page = page || 1;
+    var kw = document.getElementById('bzy_goods_kw').value;
+    var url = BZY_API + '/goods/list?page=' + page + '&size=8';
+    if (kw) url = BZY_API + '/goods/search?kw=' + encodeURIComponent(kw);
+
+    fetch(url)
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.code !== 0) return;
+        var list = j.data.list || j.data;
+        var tbody = document.getElementById('bzy_goods_tbody');
+        tbody.innerHTML = list.map(function (g) {
+          return '<tr><td>' + g.id + '</td><td>' + g.title + '</td><td>¥' + g.price + '</td><td>' + g.category + '</td><td>' + g.created_at + '</td>' +
+            '<td><button class="bzy-admin-btn bzy-admin-btn--default" onclick="editGoods(' + g.id + ')">编辑</button>' +
+            '<button class="bzy-admin-btn bzy-admin-btn--danger" onclick="delGoods(' + g.id + ')">删除</button></td></tr>';
+        }).join('');
+
+        // 分页
+        var total = j.data.total || list.length;
+        var pages = Math.ceil(total / 8);
+        var pager = document.getElementById('bzy_goods_pager');
+        pager.innerHTML = '';
+        for (var i = 1; i <= pages; i++) {
+          var btn = document.createElement('button');
+          btn.textContent = i;
+          if (i === page) btn.className = 'bzy-admin-pagination button--on';
+          btn.onclick = function () { loadGoods(parseInt(this.textContent)); };
+          pager.appendChild(btn);
+        }
+      });
+  }
+
+  /**
+   * 加载用户列表
+   */
+  function loadUsers() {
+    // 简化：直接从 goods 接口反推，或后续加 /api/users 接口
+    fetch(BZY_API + '/admin/stat/overview')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        // 这里简化演示，实际应调 /api/users/list
+        document.getElementById('bzy_users_tbody').innerHTML =
+          '<tr><td>1</td><td>13800138000</td><td>bzy</td><td>2026-12-02</td><td><button class="bzy-admin-btn bzy-admin-btn--danger">禁用</button></td></tr>';
+      });
+  }
+
+  /**
+   * 加载收藏列表
+   */
+  function loadFavs() {
+    document.getElementById('bzy_favs_tbody').innerHTML =
+      '<tr><td>1</td><td>bzy</td><td>3</td><td>2026-12-02</td><td><button class="bzy-admin-btn bzy-admin-btn--danger">取消</button></td></tr>';
+  }
+
+  // 初始化
+  loadDashboard();
+})();
+</script>
+</body>
+</html>

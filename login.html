@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!--
+作者: 白赜宇
+创建时间: 2026-11-26 21:42
+使用模型: Trae AI Assistant（DeepSeek-V4.1-Flash）
+功能: 闲鱼风格登录 / 注册页，使用 localStorage 模拟账号体系，支持登录后原路返回
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffd400">
+<meta name="author" content="bzy">
+<meta name="description" content="闲鱼三级项目 · 登录注册页，作者 bzy（白赜宇）">
+<title>登录 / 注册 · 闲鱼 | bzy 网页元素设计</title>
+<link rel="stylesheet" href="baiyuzheyu.css">
+
+
+</head>
+<body class="bzy-body bzy-pg-page">
+
+<div class="bzy-phone bzy-pg-phone">
+  <span class="bzy-phone__notch" aria-hidden="true"></span>
+
+  <div class="bzy-phone__screen">
+
+    <!-- 状态栏 -->
+    <div class="bzy-statusbar">
+      <span class="bzy-statusbar__time" data-bzy-clock>21:42</span>
+      <span class="bzy-statusbar__right">
+        <span class="bzy-statusbar__net">5G</span>
+        <svg class="bzy-statusbar__icon" width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.42"/>
+          <rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/>
+          <path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" opacity="0.42"/>
+        </svg>
+      </span>
+    </div>
+
+    <!-- 顶栏 -->
+    <header class="bzy-pg-head">
+      <a class="bzy-pg-head__back" href="index.html" aria-label="返回首页">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12.5 4 6.6 10l5.9 6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <h1 class="bzy-pg-head__title">登录 / 注册</h1>
+      <div class="bzy-pg-head__extra">
+        <a id="bzy_homeLink" class="bzy-pg-head__home" href="index.html">← 返回首页</a>
+      </div>
+    </header>
+
+    <!-- 表单区 -->
+    <main class="bzy-main bzy-lg-body" data-bzy-login-page>
+
+      <div class="bzy-lg-brand"><b>闲鱼</b><i aria-hidden="true"></i></div>
+      <h2 class="bzy-lg-title">欢迎回到校园闲置集市</h2>
+      <p class="bzy-lg-desc">登录后可发布闲置、收藏宝贝并与 AI 客服「小七」沟通。</p>
+
+      <div class="bzy-lg-tabs" role="tablist">
+        <span class="bzy-lg-tab bzy-lg-tab--on" role="tab" data-bzy-tab="login">登录</span>
+        <span class="bzy-lg-tab" role="tab" data-bzy-tab="register">注册</span>
+      </div>
+
+      <!-- 登录 -->
+      <form class="bzy-lg-form" data-bzy-panel="login" novalidate>
+        <div class="bzy-lg-field">
+          <label class="bzy-lg-field__label" for="bzy_login_account">账号 / 手机号</label>
+          <input class="bzy-lg-input" id="bzy_login_account" name="account" type="text"
+                 placeholder="请输入账号或手机号" autocomplete="username">
+        </div>
+        <div class="bzy-lg-field">
+          <label class="bzy-lg-field__label" for="bzy_login_password">密码</label>
+          <input class="bzy-lg-input" id="bzy_login_password" name="password" type="password"
+                 placeholder="请输入密码" autocomplete="current-password">
+        </div>
+        <p class="bzy-lg-error" data-bzy-error></p>
+        <button class="bzy-lg-submit" type="submit">登录</button>
+        <div class="bzy-lg-hint">演示账号：<b>bzy</b> &nbsp;密码：<b>123456</b>；也可以自己注册新账号。</div>
+      </form>
+
+      <!-- 注册 -->
+      <form class="bzy-lg-form" data-bzy-panel="register" hidden novalidate>
+        <div class="bzy-lg-field">
+          <label class="bzy-lg-field__label" for="bzy_reg_nickname">昵称</label>
+          <input class="bzy-lg-input" id="bzy_reg_nickname" name="nickname" type="text"
+                 placeholder="给自己起个好听的昵称" maxlength="12">
+        </div>
+        <div class="bzy-lg-field">
+          <label class="bzy-lg-field__label" for="bzy_reg_phone">手机号</label>
+          <input class="bzy-lg-input" id="bzy_reg_phone" name="phone" type="tel"
+                 placeholder="请输入 11 位手机号" maxlength="11" inputmode="numeric">
+        </div>
+        <div class="bzy-lg-field">
+          <label class="bzy-lg-field__label" for="bzy_reg_password">设置密码</label>
+          <input class="bzy-lg-input" id="bzy_reg_password" name="password" type="password"
+                 placeholder="至少 6 位" autocomplete="new-password">
+        </div>
+        <div class="bzy-lg-field">
+          <label class="bzy-lg-field__label" for="bzy_reg_confirm">确认密码</label>
+          <input class="bzy-lg-input" id="bzy_reg_confirm" name="confirm" type="password"
+                 placeholder="请再次输入密码" autocomplete="new-password">
+        </div>
+        <p class="bzy-lg-error" data-bzy-error></p>
+        <button class="bzy-lg-submit" type="submit">注册并登录</button>
+      </form>
+
+      <label class="bzy-lg-agree">
+        <input type="checkbox" data-bzy-agree>
+        <span>我已阅读并同意《闲鱼用户协议》《隐私政策》，并授权在本地浏览器保存演示账号信息。</span>
+      </label>
+
+      <div class="bzy-lg-other">
+        <div class="bzy-lg-other__line">其他登录方式</div>
+        <div class="bzy-lg-other__list">
+          <div class="bzy-lg-other__item" data-bzy-other="微信">
+            <span class="bzy-lg-other__icon">💬</span><span>微信</span>
+          </div>
+          <div class="bzy-lg-other__item" data-bzy-other="QQ">
+            <span class="bzy-lg-other__icon">🐧</span><span>QQ</span>
+          </div>
+          <div class="bzy-lg-other__item" data-bzy-other="支付宝">
+            <span class="bzy-lg-other__icon">💰</span><span>支付宝</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 冒泡提示 -->
+    <div class="bzy-toast" data-bzy-toastbox></div>
+  </div>
+</div>
+
+<script src="js/bzy-auth.js"></script>
+<script src="js/bzy-pages.js"></script>
+<script src="js/bzy-login.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!--
+作者: 白赜宇
+创建时间: 2026-12-02 15:00
+使用模型: Trae AI Assistant（DeepSeek-V4.1-Flash）
+功能: 闲鱼「卖闲置」入口选择页——来闲鱼搞点钱，自己卖（发闲置/一键转卖/发服务）与平台卖（回收）
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffd400">
+<meta name="author" content="bzy">
+<meta name="description" content="闲鱼三级项目 · 卖闲置入口，作者 bzy（白赜宇）">
+<title>卖闲置 · 闲鱼 | bzy 网页元素设计</title>
+<link rel="stylesheet" href="baiyuzheyu.css">
+
+
+</head>
+<body class="bzy-body bzy-pg-page">
+
+<div class="bzy-phone bzy-pg-phone">
+  <span class="bzy-phone__notch" aria-hidden="true"></span>
+
+  <div class="bzy-phone__screen">
+
+    <!-- 状态栏 -->
+    <div class="bzy-statusbar">
+      <span class="bzy-statusbar__time" data-bzy-clock>15:00</span>
+      <span class="bzy-statusbar__right">
+        <span class="bzy-statusbar__net">5G</span>
+        <svg class="bzy-statusbar__icon" width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.42"/>
+          <rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/>
+          <path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" opacity="0.42"/>
+        </svg>
+      </span>
+    </div>
+
+    <!-- 顶栏（只有关闭按钮） -->
+    <header class="bzy-sell-top">
+      <a class="bzy-sell-close" href="index.html" aria-label="关闭">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </a>
+    </header>
+
+    <main class="bzy-main bzy-sell-main">
+
+      <!-- 大标题 -->
+      <section class="bzy-sell-hero">
+        <h1 class="bzy-sell-title">来闲鱼 <em>搞点钱</em></h1>
+        <span class="bzy-sell-tag">3 亿人在闲鱼赚钱</span>
+      </section>
+
+      <!-- 自己卖 -->
+      <section class="bzy-sell-block">
+        <h2 class="bzy-sell-block__title">自己卖</h2>
+
+        <a class="bzy-sell-big" href="publish.html">
+          <span class="bzy-sell-big__icon">🧺</span>
+          <span class="bzy-sell-big__txt">
+            <b>发闲置</b>
+            <small>自己拍图卖 · 啥都能换钱</small>
+          </span>
+        </a>
+
+        <div class="bzy-sell-duo">
+          <div class="bzy-sell-mini" data-bzy-toast="一键转卖：演示占位（需绑定淘宝）">
+            <span class="bzy-sell-mini__img">🧥</span>
+            <span class="bzy-sell-mini__txt">
+              <b>一键转卖</b>
+              <small>淘宝转卖</small>
+            </span>
+          </div>
+          <div class="bzy-sell-mini" data-bzy-toast="发服务：演示占位">
+            <span class="bzy-sell-mini__img bzy-sell-mini__img--green">🟢</span>
+            <span class="bzy-sell-mini__txt">
+              <b>发服务</b>
+              <small>搞副业能赚钱</small>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 平台卖 -->
+      <section class="bzy-sell-block">
+        <h2 class="bzy-sell-block__title">平台卖</h2>
+
+        <div class="bzy-sell-big bzy-sell-big--gray" data-bzy-toast="闲鱼回收：演示占位">
+          <span class="bzy-sell-big__icon">📦</span>
+          <span class="bzy-sell-big__txt">
+            <b>闲鱼回收</b>
+            <small>省心极速卖得高</small>
+          </span>
+        </div>
+      </section>
+
+      <a id="bzy_homeLink" class="bzy-sell-back" href="index.html">← 返回首页</a>
+    </main>
+
+    <!-- 关闭按钮（图一底部那个 X） -->
+    <button class="bzy-sell-x" type="button" onclick="location.href='index.html'" aria-label="关闭">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+
+    <!-- 冒泡提示 -->
+    <div class="bzy-toast" data-bzy-toastbox></div>
+  </div>
+</div>
+
+<script src="js/bzy-pages.js"></script>
+</body>
+</html>

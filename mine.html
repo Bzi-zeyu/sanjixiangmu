@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!--
+作者: 白赜宇
+创建时间: 2026-11-26 21:48
+使用模型: Trae AI Assistant（DeepSeek-V4.1-Flash）
+功能: 闲鱼风格「我的」页，按闲鱼真实结构精简：统计格 + 我的交易 + 发布/收藏列表，不含头像会员等冗余
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffd400">
+<meta name="author" content="bzy">
+<meta name="description" content="闲鱼三级项目 · 我的，作者 bzy（白赜宇）">
+<title>我的 · 闲鱼 | bzy 网页元素设计</title>
+<link rel="stylesheet" href="baiyuzheyu.css">
+
+
+</head>
+<body class="bzy-body bzy-pg-page">
+
+<div class="bzy-phone bzy-pg-phone">
+  <span class="bzy-phone__notch" aria-hidden="true"></span>
+
+  <div class="bzy-phone__screen">
+
+    <!-- 状态栏 -->
+    <div class="bzy-statusbar">
+      <span class="bzy-statusbar__time" data-bzy-clock>21:48</span>
+      <span class="bzy-statusbar__right">
+        <span class="bzy-statusbar__net">5G</span>
+        <svg class="bzy-statusbar__icon" width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.42"/>
+          <rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/>
+          <path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" opacity="0.42"/>
+        </svg>
+      </span>
+    </div>
+
+    <!-- 顶栏：昵称 + 帮助/设置（不含头像大图） -->
+    <header class="bzy-mine-top">
+      <div class="bzy-mine-top__who">
+        <span class="bzy-mine-top__name" data-bzy-me-name>未登录 ›</span>
+        <span class="bzy-mine-top__uid" data-bzy-me-uid>登录后查看发布与收藏</span>
+      </div>
+      <div class="bzy-mine-top__tools">
+        <a class="bzy-mine-tool" href="service.html" aria-label="帮助与客服">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 0-7 7c0 2.4 1.2 3.8 2.5 4.9.6.5 1 1.1 1.1 1.9l.2 1.2h6.4l.2-1.2c.1-.8.5-1.4 1.1-1.9C17.8 13.8 19 12.4 19 10a7 7 0 0 0-7-7Z"/><path d="M9.6 21h4.8"/></svg>
+          <span>帮助与客服</span>
+        </a>
+        <div class="bzy-mine-tool" data-bzy-toast="设置为课程演示占位" aria-label="设置">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h.1a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1Z"/></svg>
+          <span>设置</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 未登录提示条 -->
+    <div class="bzy-mine-guest" data-bzy-mine-guest hidden>
+      <span>还没有登录</span>
+      <a href="login.html?next=mine.html" data-bzy-me-login>去登录 ›</a>
+    </div>
+
+    <main class="bzy-main bzy-pg-main">
+
+      <!-- 统计四格 -->
+      <section class="bzy-mine-stats">
+        <div class="bzy-mine-stat" data-bzy-scrollto="fav">
+          <b data-bzy-stat="fav">0</b><span>我的收藏</span>
+        </div>
+        <div class="bzy-mine-stat" data-bzy-toast="历史浏览为演示占位">
+          <b>0</b><span>历史浏览</span>
+        </div>
+        <div class="bzy-mine-stat" data-bzy-toast="我的关注为演示占位">
+          <b>0</b><span>我的关注</span>
+        </div>
+        <div class="bzy-mine-stat" data-bzy-toast="红包卡券为演示占位">
+          <b>0</b><span>红包卡券</span>
+        </div>
+      </section>
+
+      <!-- 我的交易 -->
+      <section class="bzy-mine-card">
+        <div class="bzy-mine-card__head">
+          <span class="bzy-mine-card__title">我的交易</span>
+          <span class="bzy-mine-card__sub" data-bzy-toast="在闲鱼赚了多少为演示占位">在闲鱼赚了 ¥0.00</span>
+        </div>
+        <div class="bzy-mine-trades">
+          <div class="bzy-mine-trade" data-bzy-scrollto="pub">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.5 12 3 3 8.5 12 14l9-5.5Z"/><path d="M3.5 9.5V16l8.5 4.5L20.5 16V9.5"/><path d="M12 14v6.5"/></svg>
+            <span>我发布的</span>
+          </div>
+          <div class="bzy-mine-trade" data-bzy-toast="我卖出的：演示占位">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+            <span>我卖出的</span>
+          </div>
+          <div class="bzy-mine-trade" data-bzy-scrollto="want">
+            <span class="bzy-mine-trade__badge" data-bzy-stat="want">0</span>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h5"/></svg>
+            <span>我买到的</span>
+          </div>
+          <div class="bzy-mine-trade" data-bzy-toast="我可卖的：演示占位">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1.5 12h-9L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+            <span>我可卖的</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 我发布的 -->
+      <section class="bzy-mine-card" data-bzy-card-pub>
+        <div class="bzy-mine-card__head">
+          <span class="bzy-mine-card__title">我发布的</span>
+          <a class="bzy-mine-more" href="sell.html">去发布 ›</a>
+        </div>
+        <div data-bzy-pubs>
+          <div class="bzy-pg-empty"><i>📮</i>还没有发布过闲置</div>
+        </div>
+      </section>
+
+      <!-- 我的收藏 -->
+      <section class="bzy-mine-card" data-bzy-card-fav>
+        <div class="bzy-mine-card__head">
+          <span class="bzy-mine-card__title">我的收藏</span>
+          <a class="bzy-mine-more" href="index.html">去逛逛 ›</a>
+        </div>
+        <div data-bzy-favs>
+          <div class="bzy-pg-empty"><i>💛</i>还没有收藏的宝贝</div>
+        </div>
+      </section>
+
+      <!-- 底部小菜单 -->
+      <nav class="bzy-mine-menu">
+        <a class="bzy-mine-menu__row" href="service.html">
+          <em>🤖</em>我的 AI 客服 <span class="bzy-mine-menu__badge">在线</span>
+          <span class="bzy-mine-menu__arrow">›</span>
+        </a>
+        <div class="bzy-mine-menu__row" data-bzy-toast="闲鱼币签到 +10（演示）">
+          <em>🪙</em>闲鱼币签到 <span class="bzy-mine-menu__arrow">›</span>
+        </div>
+        <div class="bzy-mine-menu__row bzy-mine-menu__row--danger" data-bzy-logout hidden>退出登录</div>
+      </nav>
+
+      <a id="bzy_homeLink" class="bzy-mine-home" href="index.html">← 返回首页</a>
+    </main>
+
+    <!-- 冒泡提示 -->
+    <div class="bzy-toast" data-bzy-toastbox></div>
+  </div>
+</div>
+
+<script src="js/bzy-data.js"></script>
+<script src="js/bzy-auth.js"></script>
+<script src="js/bzy-pages.js"></script>
+<script src="js/bzy-mine.js"></script>
+</body>
+</html>
