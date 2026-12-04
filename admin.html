@@ -65,6 +65,54 @@
   .bzy-admin-form input, .bzy-admin-form select {
     padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 13px;
   }
+
+  /* 商品编辑弹窗 */
+  .bzy-modal-mask {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 999;
+    align-items: center; justify-content: center;
+  }
+  .bzy-modal-mask--on { display: flex; }
+  .bzy-modal {
+    background: #fff; border-radius: 10px; width: 480px; max-width: 92vw;
+    max-height: 85vh; overflow-y: auto; padding: 24px;
+  }
+  .bzy-modal__title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+  .bzy-modal__field { margin-bottom: 14px; }
+  .bzy-modal__field label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }
+  .bzy-modal__field input, .bzy-modal__field textarea, .bzy-modal__field select {
+    width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 13px;
+    box-sizing: border-box;
+  }
+  .bzy-modal__field textarea { min-height: 80px; resize: vertical; }
+  .bzy-modal__preview {
+    width: 120px; height: 120px; border-radius: 8px; object-fit: cover;
+    border: 1px solid #e8e8e8; margin-top: 8px; display: block;
+  }
+  .bzy-modal__actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+  .bzy-table-img { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; vertical-align: middle; }
+
+  /* 图片上传区域（多图） */
+  .bzy-img-upload { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+  .bzy-img-upload__box {
+    width: 80px; height: 80px; border: 2px dashed #d9d9d9; border-radius: 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; color: #999; transition: border-color 0.2s; flex-shrink: 0;
+  }
+  .bzy-img-upload__box:hover { border-color: #fa8c16; color: #fa8c16; }
+  .bzy-img-upload__plus { font-size: 24px; line-height: 1; }
+  .bzy-img-upload__text { font-size: 11px; margin-top: 2px; }
+  .bzy-img-preview-list { display: flex; gap: 8px; flex-wrap: wrap; }
+  .bzy-img-preview-item {
+    position: relative; width: 80px; height: 80px; border-radius: 8px; overflow: hidden; flex-shrink: 0;
+  }
+  .bzy-img-preview-item img { width: 100%; height: 100%; object-fit: cover; }
+  .bzy-img-preview-item__del {
+    position: absolute; top: 2px; right: 2px; width: 20px; height: 20px;
+    border-radius: 50%; background: rgba(0,0,0,0.6); color: #fff; border: none;
+    font-size: 12px; cursor: pointer; line-height: 1; display: flex; align-items: center; justify-content: center;
+  }
+  .bzy-img-preview-item__del:hover { background: #ff4d4f; }
+
 </style>
 </head>
 <body class="bzy-admin-body">
@@ -133,7 +181,7 @@
         </div>
         <table class="bzy-admin-table">
           <thead>
-            <tr><th>ID</th><th>标题</th><th>价格</th><th>分类</th><th>发布时间</th><th>操作</th></tr>
+            <tr><th>ID</th><th>图片</th><th>标题</th><th>价格</th><th>分类</th><th>发布时间</th><th>操作</th></tr>
           </thead>
           <tbody id="bzy_goods_tbody"></tbody>
         </table>
@@ -168,6 +216,61 @@
   </main>
 </div>
 
+<!-- 商品编辑弹窗 -->
+<div class="bzy-modal-mask" id="bzy_goods_modal">
+  <div class="bzy-modal">
+    <div class="bzy-modal__title" id="bzy_modal_title">新增商品</div>
+    <div class="bzy-modal__field">
+      <label>商品标题</label>
+      <input type="text" id="bzy_f_title" placeholder="例如：iPad Pro 11寸 2024">
+    </div>
+    <div class="bzy-modal__field">
+      <label>价格（元）</label>
+      <input type="number" id="bzy_f_price" placeholder="0.00" step="0.01">
+    </div>
+    <div class="bzy-modal__field">
+      <label>商品图片（可上传多张）</label>
+      <div class="bzy-img-upload" id="bzy_img_upload_area">
+        <div class="bzy-img-upload__box" id="bzy_img_upload_box">
+          <span class="bzy-img-upload__plus">+</span>
+          <span class="bzy-img-upload__text">点击上传图片</span>
+        </div>
+        <div class="bzy-img-preview-list" id="bzy_img_preview_list"></div>
+        <input type="file" id="bzy_f_img_file" accept="image/*" multiple style="display:none;">
+        <input type="hidden" id="bzy_f_img" value="">
+      </div>
+    </div>
+    <div class="bzy-modal__field">
+      <label>描述</label>
+      <textarea id="bzy_f_desc" placeholder="商品成色、配件、交易方式..."></textarea>
+    </div>
+    <div class="bzy-modal__field">
+      <label>分类</label>
+      <select id="bzy_f_category">
+        <option value="数码">数码</option>
+        <option value="图书">图书</option>
+        <option value="运动">运动</option>
+        <option value="家居">家居</option>
+        <option value="乐器">乐器</option>
+        <option value="其他">其他</option>
+      </select>
+    </div>
+    <div class="bzy-modal__field">
+      <label>成色</label>
+      <select id="bzy_f_condition">
+        <option value="全新">全新</option>
+        <option value="几乎全新">几乎全新</option>
+        <option value="轻微使用痕迹">轻微使用痕迹</option>
+        <option value="明显使用痕迹">明显使用痕迹</option>
+      </select>
+    </div>
+    <div class="bzy-modal__actions">
+      <button class="bzy-admin-btn bzy-admin-btn--default" id="bzy_f_cancel">取消</button>
+      <button class="bzy-admin-btn bzy-admin-btn--primary" id="bzy_f_save">保存</button>
+    </div>
+  </div>
+</div>
+
 <script src="js/bzy-auth.js"></script>
 <script>
 /**
@@ -188,6 +291,8 @@
   'use strict';
 
   var BZY_API = 'http://localhost:8503/api';
+  var bzy_editingId = null;
+  var bzy_imgList = []; // 当前编辑的图片数组
 
   // 侧边栏切换
   document.querySelectorAll('.bzy-admin-nav').forEach(function (nav) {
@@ -217,7 +322,6 @@
         document.getElementById('bzy_stat_users').textContent = d.totalUsers;
         document.getElementById('bzy_stat_favs').textContent = d.totalFav;
 
-        // 分类柱状图（纯 CSS）
         var maxCat = Math.max.apply(null, d.byCategory.map(function (c) { return c.count; }));
         var catHtml = d.byCategory.map(function (c) {
           var h = (c.count / maxCat * 160) + 'px';
@@ -228,7 +332,6 @@
         }).join('');
         document.getElementById('bzy_cat_bars').innerHTML = catHtml;
 
-        // 趋势柱状图（纯 CSS）
         var maxTrend = Math.max.apply(null, d.recent7.map(function (r) { return r.count; })) || 1;
         var trendHtml = d.recent7.map(function (r) {
           var h = (r.count / maxTrend * 160) + 'px';
@@ -257,12 +360,19 @@
         var list = j.data.list || j.data;
         var tbody = document.getElementById('bzy_goods_tbody');
         tbody.innerHTML = list.map(function (g) {
-          return '<tr><td>' + g.id + '</td><td>' + g.title + '</td><td>¥' + g.price + '</td><td>' + g.category + '</td><td>' + g.created_at + '</td>' +
-            '<td><button class="bzy-admin-btn bzy-admin-btn--default" onclick="editGoods(' + g.id + ')">编辑</button>' +
-            '<button class="bzy-admin-btn bzy-admin-btn--danger" onclick="delGoods(' + g.id + ')">删除</button></td></tr>';
+          var imgHtml = g.img
+            ? '<img class="bzy-table-img" src="' + g.img + '" alt="">'
+            : '<span style="color:#ccc;">无图</span>';
+          return '<tr><td>' + g.id + '</td>' +
+            '<td>' + imgHtml + '</td>' +
+            '<td>' + g.title + '</td>' +
+            '<td>¥' + g.price + '</td>' +
+            '<td>' + g.category + '</td>' +
+            '<td>' + g.created_at + '</td>' +
+            '<td><button class="bzy-admin-btn bzy-admin-btn--default" onclick="bzyEditGoods(' + g.id + ')">编辑</button>' +
+            '<button class="bzy-admin-btn bzy-admin-btn--danger" onclick="bzyDelGoods(' + g.id + ')">删除</button></td></tr>';
         }).join('');
 
-        // 分页
         var total = j.data.total || list.length;
         var pages = Math.ceil(total / 8);
         var pager = document.getElementById('bzy_goods_pager');
@@ -278,14 +388,184 @@
   }
 
   /**
+   * 打开新增商品弹窗
+   */
+  function openAddModal() {
+    bzy_editingId = null;
+    document.getElementById('bzy_modal_title').textContent = '新增商品';
+    document.getElementById('bzy_f_title').value = '';
+    document.getElementById('bzy_f_price').value = '';
+    document.getElementById('bzy_f_img').value = '';
+    document.getElementById('bzy_f_desc').value = '';
+    document.getElementById('bzy_f_category').value = '数码';
+    document.getElementById('bzy_f_condition').value = '几乎全新';
+    resetImgUpload();
+    document.getElementById('bzy_goods_modal').classList.add('bzy-modal-mask--on');
+  }
+
+  /**
+   * 重置图片上传区域
+   */
+  function resetImgUpload() {
+    bzy_imgList = [];
+    renderImgList();
+  }
+
+  /**
+   * 渲染图片预览列表
+   */
+  function renderImgList() {
+    var box = document.getElementById('bzy_img_preview_list');
+    box.innerHTML = '';
+    bzy_imgList.forEach(function (src, idx) {
+      var item = document.createElement('div');
+      item.className = 'bzy-img-preview-item';
+      item.innerHTML = '<img src="' + src + '" alt="预览">' +
+        '<button type="button" class="bzy-img-preview-item__del" data-idx="' + idx + '">×</button>';
+      box.appendChild(item);
+    });
+    // 同步 hidden input
+    document.getElementById('bzy_f_img').value = bzy_imgList.join('|');
+  }
+
+  /**
+   * 打开编辑商品弹窗
+   * @param {number} id - 商品ID
+   */
+  window.bzyEditGoods = function (id) {
+    fetch(BZY_API + '/goods/detail?id=' + id)
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.code !== 0) { alert('获取商品详情失败'); return; }
+        var g = j.data;
+        bzy_editingId = id;
+        document.getElementById('bzy_modal_title').textContent = '编辑商品 #' + id;
+        document.getElementById('bzy_f_title').value = g.title || '';
+        document.getElementById('bzy_f_price').value = g.price || '';
+        document.getElementById('bzy_f_desc').value = g.description || '';
+        document.getElementById('bzy_f_category').value = g.category || '数码';
+        document.getElementById('bzy_f_condition').value = g.condition || '几乎全新';
+        if (g.img) {
+          bzy_imgList = g.img.split('|').filter(Boolean);
+        } else {
+          bzy_imgList = [];
+        }
+        renderImgList();
+        document.getElementById('bzy_goods_modal').classList.add('bzy-modal-mask--on');
+      });
+  };
+
+  /**
+   * 删除商品
+   * @param {number} id - 商品ID
+   */
+  window.bzyDelGoods = function (id) {
+    if (!confirm('确定删除商品 #' + id + ' 吗？')) return;
+    fetch(BZY_API + '/admin/goods/delete/' + id, { method: 'DELETE' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.code === 0) {
+          alert('删除成功');
+          loadGoods();
+          loadDashboard();
+        } else {
+          alert('删除失败: ' + j.msg);
+        }
+      });
+  };
+
+  // 点击上传框 → 打开文件选择（支持多选）
+  document.getElementById('bzy_img_upload_box').addEventListener('click', function () {
+    document.getElementById('bzy_f_img_file').click();
+  });
+
+  // 选择文件后 → 批量读取并追加到预览列表
+  document.getElementById('bzy_f_img_file').addEventListener('change', function () {
+    var files = Array.from(this.files || []);
+    if (!files.length) return;
+    var remaining = files.length;
+    files.forEach(function (file) {
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        bzy_imgList.push(e.target.result);
+        remaining--;
+        if (remaining === 0) {
+          renderImgList();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    this.value = '';
+  });
+
+  // 点击预览图右上角 × → 删除单张图片（事件委托）
+  document.getElementById('bzy_img_preview_list').addEventListener('click', function (e) {
+    var btn = e.target.closest('.bzy-img-preview-item__del');
+    if (!btn) return;
+    var idx = parseInt(btn.getAttribute('data-idx'));
+    bzy_imgList.splice(idx, 1);
+    renderImgList();
+  });
+
+  // 取消弹窗
+  document.getElementById('bzy_f_cancel').addEventListener('click', function () {
+    document.getElementById('bzy_goods_modal').classList.remove('bzy-modal-mask--on');
+  });
+
+  // 保存商品（新增或编辑）
+  document.getElementById('bzy_f_save').addEventListener('click', function () {
+    var title = document.getElementById('bzy_f_title').value.trim();
+    var price = parseFloat(document.getElementById('bzy_f_price').value);
+    var img = document.getElementById('bzy_f_img').value.trim();
+    var desc = document.getElementById('bzy_f_desc').value.trim();
+    var category = document.getElementById('bzy_f_category').value;
+    var condition = document.getElementById('bzy_f_condition').value;
+
+    if (!title) { alert('请填写商品标题'); return; }
+    if (!price || price <= 0) { alert('请填写有效价格'); return; }
+
+    var body = { title: title, price: price, img: img, description: desc, category: category, condition: condition };
+    var url = BZY_API + '/admin/goods/add';
+    var method = 'POST';
+
+    if (bzy_editingId) {
+      url = BZY_API + '/admin/goods/update/' + bzy_editingId;
+      method = 'PUT';
+    }
+
+    fetch(url, {
+      method: method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.code === 0) {
+          alert(bzy_editingId ? '更新成功' : '新增成功');
+          document.getElementById('bzy_goods_modal').classList.remove('bzy-modal-mask--on');
+          loadGoods();
+          loadDashboard();
+        } else {
+          alert('保存失败: ' + j.msg);
+        }
+      });
+  });
+
+  // 搜索按钮
+  document.querySelector('[data-bzy-action="searchGoods"]').addEventListener('click', function () {
+    loadGoods(1);
+  });
+
+  // 新增按钮
+  document.querySelector('[data-bzy-action="addGoods"]').addEventListener('click', openAddModal);
+
+  /**
    * 加载用户列表
    */
   function loadUsers() {
-    // 简化：直接从 goods 接口反推，或后续加 /api/users 接口
     fetch(BZY_API + '/admin/stat/overview')
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        // 这里简化演示，实际应调 /api/users/list
         document.getElementById('bzy_users_tbody').innerHTML =
           '<tr><td>1</td><td>13800138000</td><td>bzy</td><td>2026-12-02</td><td><button class="bzy-admin-btn bzy-admin-btn--danger">禁用</button></td></tr>';
       });

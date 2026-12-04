@@ -81,13 +81,40 @@
       return bzy_page.cardHTML(bzy_other);
     }).join('');
 
-    return '' +
-      '<section class="bzy-dt-gallery">' +
-        (bzy_item.badge ? '<span class="bzy-dt-gallery__badge">' + bzy_esc(bzy_item.badge) + '</span>' : '') +
-        '<img class="bzy-dt-gallery__img" src="' + bzy_esc(bzy_item.img) + '" alt="' + bzy_esc(bzy_item.title) + '">' +
-        '<span class="bzy-dt-gallery__count">1 / 1</span>' +
-      '</section>' +
+    /* 解析多图：img 字段用 | 分隔 */
+    var bzy_imgs = (bzy_item.img || '').split('|').filter(Boolean);
+    if (!bzy_imgs.length) bzy_imgs = [bzy_item.img || ''];
 
+    /* 构建轮播图 HTML */
+    var bzy_galleryHtml = '';
+    if (bzy_imgs.length > 1) {
+      /* 多图：轮播 */
+      bzy_galleryHtml =
+        '<section class="bzy-dt-gallery bzy-dt-gallery--swipe">' +
+          (bzy_item.badge ? '<span class="bzy-dt-gallery__badge">' + bzy_esc(bzy_item.badge) + '</span>' : '') +
+          '<div class="bzy-swiper" data-bzy-swiper>' +
+            bzy_imgs.map(function (src, idx) {
+              return '<img class="bzy-swiper__img' + (idx === 0 ? ' bzy-swiper__img--on' : '') + '" src="' + bzy_esc(src) + '" alt="' + bzy_esc(bzy_item.title) + '">';
+            }).join('') +
+          '</div>' +
+          '<span class="bzy-dt-gallery__count" data-bzy-swiper-count>1 / ' + bzy_imgs.length + '</span>' +
+          '<div class="bzy-swiper__dots">' +
+            bzy_imgs.map(function (_, idx) {
+              return '<span class="bzy-swiper__dot' + (idx === 0 ? ' bzy-swiper__dot--on' : '') + '" data-bzy-swiper-dot="' + idx + '"></span>';
+            }).join('') +
+          '</div>' +
+        '</section>';
+    } else {
+      /* 单图：原样展示 */
+      bzy_galleryHtml =
+        '<section class="bzy-dt-gallery">' +
+          (bzy_item.badge ? '<span class="bzy-dt-gallery__badge">' + bzy_esc(bzy_item.badge) + '</span>' : '') +
+          '<img class="bzy-dt-gallery__img" src="' + bzy_esc(bzy_imgs[0]) + '" alt="' + bzy_esc(bzy_item.title) + '">' +
+          '<span class="bzy-dt-gallery__count">1 / 1</span>' +
+        '</section>';
+    }
+
+    return bzy_galleryHtml +
       '<section class="bzy-dt-info">' +
         '<div class="bzy-dt-price">' +
           '<span class="bzy-dt-price__now"><i>¥</i>' + bzy_esc(bzy_item.price) + '</span>' +
@@ -206,23 +233,84 @@
   }
 
   /**
-   * 页面初始化：找回商品并渲染
+   * 页面初始化：优先从后端 API 取商品，失败回退本地 mock
    * @returns {void}
    */
   function bzy_init() {
     var bzy_id = bzy_query('id');
-    var bzy_item = bzy_data.get(bzy_id) || bzy_data.products[0];
     var bzy_main = bzy_page.get('[data-bzy-detail]');
 
-    if (!bzy_item) {
-      bzy_main.innerHTML = '<div class="bzy-pg-empty"><i>🔍</i>商品不存在或已下架<br><br>' +
-        '<a class="bzy-pg-btn bzy-pg-btn--brand" href="responsive.html">回到首页</a></div>';
-      return;
+    /* 优先从后端 API 取数据（后台修改后实时生效） */
+    bzy_data.apiDetail(bzy_id).then(function (bzy_item) {
+      if (!bzy_item) throw new Error('not found');
+      bzy_main.innerHTML = bzy_render(bzy_item);
+      bzy_doc.title = bzy_item.title + ' · 闲鱼 | bzy 网页元素设计';
+      bzy_bind(bzy_item);
+      bzy_bindSwiper();
+    }).catch(function () {
+      /* API 失败，回退本地 mock */
+      var bzy_local = bzy_data.get(bzy_id) || bzy_data.products[0];
+      if (!bzy_local) {
+        bzy_main.innerHTML = '<div class="bzy-pg-empty"><i>🔍</i>商品不存在或已下架<br><br>' +
+          '<a class="bzy-pg-btn bzy-pg-btn--brand" href="index.html">回到首页</a></div>';
+        return;
+      }
+      bzy_main.innerHTML = bzy_render(bzy_local);
+      bzy_doc.title = bzy_local.title + ' · 闲鱼 | bzy 网页元素设计';
+      bzy_bind(bzy_local);
+      bzy_bindSwiper();
+    });
+  }
+
+  /**
+   * 绑定轮播图交互：左右滑动切换 + 圆点指示
+   */
+  function bzy_bindSwiper() {
+    var bzy_swiper = bzy_page.get('[data-bzy-swiper]');
+    if (!bzy_swiper) return;
+
+    var bzy_imgs = bzy_swiper.querySelectorAll('.bzy-swiper__img');
+    var bzy_dots = bzy_doc.querySelectorAll('[data-bzy-swiper-dot]');
+    var bzy_count = bzy_page.get('[data-bzy-swiper-count]');
+    var bzy_idx = 0;
+
+    function show(bz) {
+      bzy_idx = Math.max(0, Math.min(bz, bzy_imgs.length - 1));
+      bzy_imgs.forEach(function (img, i) {
+        img.classList.toggle('bzy-swiper__img--on', i === bzy_idx);
+      });
+      bzy_dots.forEach(function (dot, i) {
+        dot.classList.toggle('bzy-swiper__dot--on', i === bzy_idx);
+      });
+      if (bzy_count) bzy_count.textContent = (bzy_idx + 1) + ' / ' + bzy_imgs.length;
     }
 
-    bzy_main.innerHTML = bzy_render(bzy_item);
-    bzy_doc.title = bzy_item.title + ' · 闲鱼 | bzy 网页元素设计';
-    bzy_bind(bzy_item);
+    /* 点击圆点跳转 */
+    bzy_dots.forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        show(parseInt(dot.getAttribute('data-bzy-swiper-dot')));
+      });
+    });
+
+    /* 左右滑动切换 */
+    var bzy_startX = 0;
+    bzy_swiper.addEventListener('touchstart', function (e) {
+      bzy_startX = e.touches[0].clientX;
+    }, { passive: true });
+    bzy_swiper.addEventListener('touchend', function (e) {
+      var dx = e.changedTouches[0].clientX - bzy_startX;
+      if (Math.abs(dx) > 40) show(bzy_idx + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    /* 自动轮播（3秒） */
+    var bzy_timer = setInterval(function () {
+      show(bzy_idx >= bzy_imgs.length - 1 ? 0 : bzy_idx + 1);
+    }, 3000);
+
+    /* 页面离开时清除 */
+    bzy_doc.addEventListener('visibilitychange', function () {
+      if (bzy_doc.hidden) clearInterval(bzy_timer);
+    });
   }
 
   if (bzy_doc.readyState === 'loading') {

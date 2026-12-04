@@ -126,7 +126,14 @@
     bzy_channelItems.forEach(function (bzy_item) {
       bzy_item.addEventListener('click', function () {
         bzy_switchActive(bzy_channelItems, bzy_item, 'bzy-channel__item--on');
-        bzy_toast('切换到「' + bzy_item.textContent.trim() + '」—— bzy');
+        var bzy_tabName = bzy_item.textContent.trim();
+        /* 「推荐」频道：重置为全部商品 */
+        if (bzy_tabName === '推荐') {
+          bzy_loadGoodsFromAPI(null);
+          bzy_toast('显示全部商品');
+        } else {
+          bzy_toast('切换到「' + bzy_tabName + '」—— bzy');
+        }
       });
     });
   }
@@ -158,7 +165,17 @@
     bzy_all('.bzy-cate__cell').forEach(function (bzy_cell) {
       bzy_cell.addEventListener('click', function () {
         var bzy_name = bzy_cell.getAttribute('data-bzy-cate-name') || bzy_cell.textContent.trim();
-        bzy_toast('浏览分类「' + bzy_name + '」—— bzy');
+        /* 映射金刚区名称到数据库分类 */
+        var bzy_map = {
+          '手机数码': '数码',
+          '图书教材': '图书',
+          '乐器': '乐器',
+          '运动': '运动',
+          '家居': '家居'
+        };
+        var bzy_cat = bzy_map[bzy_name] || bzy_name;
+        bzy_loadGoodsFromAPI(bzy_cat);
+        bzy_toast('筛选分类「' + bzy_name + '」—— bzy');
       });
     });
   }
@@ -222,9 +239,16 @@
   function bzy_bindCards() {
     bzy_all('.bzy-card').forEach(function (bzy_card) {
       bzy_card.addEventListener('click', function () {
+        /* 优先用 data-bzy-id 属性（与数据库 id 对应） */
+        var bzy_id = bzy_card.getAttribute('data-bzy-id');
+        if (bzy_id) {
+          window.location.href = 'detail.html?id=' + encodeURIComponent(bzy_id);
+          return;
+        }
+        /* 回退：从图片文件名提取数字 id（如 1-6.jpg → 6） */
         var bzy_img = bzy_get('.bzy-card__img', bzy_card);
         var bzy_src = bzy_img ? bzy_img.getAttribute('src') || '' : '';
-        var bzy_match = /(1-\d+)\.jpg/.exec(bzy_src);
+        var bzy_match = /1-(\d+)\.jpg/.exec(bzy_src);
         if (bzy_match) {
           window.location.href = 'detail.html?id=' + encodeURIComponent(bzy_match[1]);
           return;
@@ -270,6 +294,62 @@
     }, { passive: true });
   }
 
+  /**
+   * 从后端 API 加载商品并渲染到首页双列瀑布流
+   * @param {string} bzy_category 可选分类筛选
+   * @returns {void}
+   */
+  function bzy_loadGoodsFromAPI(bzy_category) {
+    var bzy_feed = document.querySelector('[data-bzy-feed]');
+    if (!bzy_feed) return;
+
+    bzy_data.apiList(1, 20).then(function (bzy_result) {
+      /* 前端按分类筛选（数据量小，10 条） */
+      var bzy_list = bzy_result && bzy_result.list;
+      if (bzy_category && bzy_list) {
+        bzy_list = bzy_list.filter(function (g) { return g.category === bzy_category; });
+      }
+      if (!bzy_list || !bzy_list.length) throw new Error('empty');
+
+      /* 拆成左右两列 */
+      var bzy_left = '';
+      var bzy_right = '';
+      bzy_list.forEach(function (bzy_goods, bzy_idx) {
+        var bzy_imgs = (bzy_goods.img || '').split('|').filter(Boolean);
+        var bzy_img = bzy_imgs[0] || '';
+        var bzy_card =
+          '<article class="bzy-card" data-bzy-id="' + bzy_goods.id + '">' +
+            '<div class="bzy-card__media" style="--bzy-ratio: 1 / 1.05">' +
+              '<img class="bzy-card__img" src="' + bzy_img + '" alt="' + bzy_data.escape(bzy_goods.title) + '">' +
+            '</div>' +
+            '<div class="bzy-card__body">' +
+              '<p class="bzy-card__title"><span class="bzy-card__ship">包邮</span>' + bzy_data.escape(bzy_goods.title) + '</p>' +
+              '<div class="bzy-card__price-row">' +
+                '<span class="bzy-card__price">' + bzy_goods.price + '</span>' +
+              '</div>' +
+              '<p class="bzy-card__tagline">' + bzy_data.escape(bzy_goods.category || '闲置') + '</p>' +
+            '</div>' +
+          '</article>';
+
+        if (bzy_idx % 2 === 0) {
+          bzy_left += bzy_card;
+        } else {
+          bzy_right += bzy_card;
+        }
+      });
+
+      bzy_feed.innerHTML =
+        '<div class="bzy-feed__col">' + bzy_left + '</div>' +
+        '<div class="bzy-feed__col">' + bzy_right + '</div>';
+
+      /* 渲染完成后绑定卡片点击 */
+      bzy_bindCards();
+    }).catch(function () {
+      /* API 失败时显示空提示 */
+      bzy_feed.innerHTML = '<p style="text-align:center;color:#999;padding:40px 0;">商品加载中...</p>';
+    });
+  }
+
   bzy_updateClock();
   bzy_clockTimer = setInterval(bzy_updateClock, 30000);
   bzy_startSwiper();
@@ -278,6 +358,7 @@
   bzy_bindToTop();
   bzy_bindToastTargets();
   bzy_bindCards();
+  bzy_loadGoodsFromAPI();
   bzy_bindSearch();
   bzy_bindScroll();
 

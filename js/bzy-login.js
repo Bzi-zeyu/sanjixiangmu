@@ -78,7 +78,7 @@
   function bzy_init() {
     var bzy_next = bzy_safeNext(bzy_query('next'));
     var bzy_agree = bzy_page.get('[data-bzy-agree]');
-    var bzy_loginForm = bzy_page.get('[data-bzy-panel="login"]');
+    var bzy_loginForm = bzy_page.get('[data-bzy-panel="login"]') || bzy_page.get('.bzy-xy-form');
     var bzy_regForm = bzy_page.get('[data-bzy-panel="register"]');
 
     bzy_page.all('[data-bzy-tab]').forEach(function (bzy_tab) {
@@ -87,56 +87,60 @@
       });
     });
 
-    bzy_loginForm.addEventListener('submit', function (bzy_event) {
-      bzy_event.preventDefault();
-      bzy_showError(bzy_loginForm, '');
+    if (bzy_loginForm) {
+      bzy_loginForm.addEventListener('submit', function (bzy_event) {
+        bzy_event.preventDefault();
+        bzy_showError(bzy_loginForm, '');
 
-      if (!bzy_agree.checked) {
-        bzy_showError(bzy_loginForm, '请先勾选并同意用户协议');
-        return;
-      }
+        if (bzy_agree && !bzy_agree.checked) {
+          bzy_showError(bzy_loginForm, '请先勾选并同意用户协议');
+          return;
+        }
 
-      var bzy_account = bzy_loginForm.elements.account.value;
-      var bzy_password = bzy_loginForm.elements.password.value;
-      var bzy_result = bzy_auth.login(bzy_account, bzy_password);
+        var bzy_account = (bzy_loginForm.elements.account || bzy_loginForm.elements[0]).value;
+        var bzy_password = (bzy_loginForm.elements.password || bzy_loginForm.elements[1]).value;
+        var bzy_result = bzy_auth.login(bzy_account, bzy_password);
 
-      if (!bzy_result.ok) {
-        bzy_showError(bzy_loginForm, bzy_result.msg);
-        return;
-      }
+        if (!bzy_result.ok) {
+          bzy_showError(bzy_loginForm, bzy_result.msg);
+          return;
+        }
 
-      bzy_page.toast('登录成功，欢迎回来 ' + bzy_result.user.nickname);
-      bzy_redirect(bzy_next);
-    });
-
-    bzy_regForm.addEventListener('submit', function (bzy_event) {
-      bzy_event.preventDefault();
-      bzy_showError(bzy_regForm, '');
-
-      if (!bzy_agree.checked) {
-        bzy_showError(bzy_regForm, '请先勾选并同意用户协议');
-        return;
-      }
-
-      if (bzy_regForm.elements.password.value !== bzy_regForm.elements.confirm.value) {
-        bzy_showError(bzy_regForm, '两次输入的密码不一致');
-        return;
-      }
-
-      var bzy_result = bzy_auth.register({
-        nickname: bzy_regForm.elements.nickname.value,
-        phone: bzy_regForm.elements.phone.value,
-        password: bzy_regForm.elements.password.value
+        bzy_page.toast('登录成功，欢迎回来 ' + bzy_result.user.nickname);
+        bzy_redirect(bzy_next);
       });
+    }
 
-      if (!bzy_result.ok) {
-        bzy_showError(bzy_regForm, bzy_result.msg);
-        return;
-      }
+    if (bzy_regForm) {
+      bzy_regForm.addEventListener('submit', function (bzy_event) {
+        bzy_event.preventDefault();
+        bzy_showError(bzy_regForm, '');
 
-      bzy_page.toast('注册成功，已自动登录');
-      bzy_redirect(bzy_next);
-    });
+        if (bzy_agree && !bzy_agree.checked) {
+          bzy_showError(bzy_regForm, '请先勾选并同意用户协议');
+          return;
+        }
+
+        if (bzy_regForm.elements.password.value !== bzy_regForm.elements.confirm.value) {
+          bzy_showError(bzy_regForm, '两次输入的密码不一致');
+          return;
+        }
+
+        var bzy_result = bzy_auth.register({
+          nickname: bzy_regForm.elements.nickname.value,
+          phone: bzy_regForm.elements.phone.value,
+          password: bzy_regForm.elements.password.value
+        });
+
+        if (!bzy_result.ok) {
+          bzy_showError(bzy_regForm, bzy_result.msg);
+          return;
+        }
+
+        bzy_page.toast('注册成功，已自动登录');
+        bzy_redirect(bzy_next);
+      });
+    }
 
     bzy_page.all('[data-bzy-other]').forEach(function (bzy_item) {
       bzy_item.addEventListener('click', function () {

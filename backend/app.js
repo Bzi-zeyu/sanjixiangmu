@@ -16,7 +16,7 @@ const BZY_PORT = 8503;
 
 // 中间件
 bzy_app.use(cors());
-bzy_app.use(express.json());
+bzy_app.use(express.json({ limit: '50mb' }));
 bzy_app.use(express.static(path.join(__dirname, '..')));
 
 // 初始化数据库
@@ -159,19 +159,21 @@ bzy_app.post('/api/user/login', (req, res) => {
 
 // 6. 后台 - 商品新增
 bzy_app.post('/api/admin/goods/add', (req, res) => {
-  const { title, price, img, desc, category } = req.body;
+  const { title, price, img, description, category, condition } = req.body;
+  const desc = description || req.body.desc || '';
   if (!title || !price) return bzy_response(res, 1, '标题和价格必填');
   const r = bzy_db.prepare('INSERT INTO bzy_goods (title, price, img, desc, category) VALUES (?, ?, ?, ?, ?)')
-    .run(title, price, img || '', desc || '', category || '其他');
+    .run(title, price, img || '', desc, category || '其他');
   bzy_response(res, 0, '新增成功', { id: r.lastInsertRowid });
 });
 
 // 7. 后台 - 商品修改
 bzy_app.put('/api/admin/goods/update/:id', (req, res) => {
   const id = parseInt(req.params.id);
-  const { title, price, img, desc, category } = req.body;
+  const { title, price, img, description, category, condition } = req.body;
+  const desc = description || req.body.desc || '';
   bzy_db.prepare('UPDATE bzy_goods SET title=?, price=?, img=?, desc=?, category=? WHERE id=?')
-    .run(title, price, img || '', desc || '', category || '其他', id);
+    .run(title, price, img || '', desc, category || '其他', id);
   bzy_response(res, 0, '修改成功');
 });
 
@@ -202,6 +204,84 @@ bzy_app.get('/api/admin/stat/overview', (req, res) => {
 
   bzy_response(res, 0, 'ok', {
     totalGoods, totalUsers, totalFav, byCategory, recent7
+  });
+});
+
+/* ========== AI 客服接口 ========== */
+
+/**
+ * 健康检查
+ */
+bzy_app.get('/api/bzy_health', (req, res) => {
+  bzy_response(res, 0, 'ok', { bzy_db_connected: true, bzy_port: BZY_PORT });
+});
+
+/**
+ * AI 客服对话（模拟通义千问）
+ * body: { bzy_messages: [{ role, content }], bzy_session_id }
+ * 返回: { code: 0, data: { bzy_reply, bzy_session_id } }
+ */
+bzy_app.post('/api/service-chat', (req, res) => {
+  const bzy_messages = req.body && req.body.bzy_messages;
+  if (!bzy_messages || !bzy_messages.length) {
+    return bzy_response(res, 1, '消息不能为空', null);
+  }
+
+  /* 取最后一条用户消息做关键词匹配 */
+  const bzy_lastUser = bzy_messages.filter(m => m.role === 'user').pop();
+  const msg = (bzy_lastUser && bzy_lastUser.content || '').toLowerCase();
+
+  let reply = '';
+
+  if (msg.includes('发布') || msg.includes('上架')) {
+    reply = '发布闲置很简单：点击首页底部黄色「卖闲置」按钮，选择「发闲置」，上传商品照片、填写描述和价格，点击发布即可。建议拍清晰的实拍图，写清楚品牌型号和成色，更容易卖出哦～';
+  } else if (msg.includes('退款') || msg.includes('退货')) {
+    reply = '如果需要退款：进入「我的」→「我买到的」→ 找到对应订单 → 点击「退款/退货」，选择退款原因并提交。卖家会在 48 小时内处理，超时系统会自动同意。如果有争议可以申请闲鱼小法庭介入。';
+  } else if (msg.includes('面交') || msg.includes('见面')) {
+    reply = '校园面交注意事项：1. 选择人多的地方（校门口、食堂）；2. 当面验货确认商品没问题再确认收货；3. 尽量走闲鱼平台交易，不要私下转账；4. 注意个人信息安全，不要透露宿舍号。';
+  } else if (msg.includes('认证') || msg.includes('账号')) {
+    reply = '账号认证路径：「我的」→ 右上角设置 → 账号与安全 → 实名认证。上传身份证正反面，等待审核通过即可。认证后可以提升账号权重，发布的商品更容易被看到。';
+  } else if (msg.includes('你好') || msg.includes('hi') || msg.includes('在吗')) {
+    reply = '你好呀！我是闲鱼 AI 客服小七 👋 可以帮你处理发布、下单、退款、面交与账号问题，也可以点左下角相机发图给我看看商品。请问有什么可以帮你的？';
+  } else if (msg.includes('包邮')) {
+    reply = '是否包邮可以在发布商品时设置。包邮的商品更容易被搜到和卖出，但要注意计算好邮费成本。如果是校园面交就不需要邮费啦。';
+  } else if (msg.includes('成色') || msg.includes('新旧')) {
+    reply = '成色建议如实描述：全新、几乎全新、轻微使用痕迹、明显使用痕迹等。如实描述可以减少纠纷和退货率，也更容易获得买家信任。';
+  } else {
+    reply = '收到你的问题啦～作为闲鱼 AI 客服，我可以帮你解答发布闲置、下单购买、退款退货、校园面交、账号认证等常见问题。你可以试试问我：「怎么发布闲置？」「如何申请退款？」「校园面交注意什么？」';
+  }
+
+  const bzy_session_id = Number(req.body.bzy_session_id) || Date.now() % 100000;
+
+  bzy_response(res, 0, 'ok', {
+    bzy_reply: reply,
+    bzy_session_id: bzy_session_id
+  });
+});
+
+/**
+ * AI 图片识别（模拟）
+ * body: { bzy_image: base64, bzy_question: string }
+ * 返回: { code: 0, data: { bzy_reply, bzy_image_description, bzy_session_id } }
+ */
+bzy_app.post('/api/service-image', (req, res) => {
+  const bzy_image = req.body && req.body.bzy_image;
+  if (!bzy_image) {
+    return bzy_response(res, 1, '图片不能为空', null);
+  }
+
+  const bzy_question = (req.body && req.body.bzy_question) || '';
+  const bzy_session_id = Number(req.body.bzy_session_id) || Date.now() % 100000;
+
+  const bzy_image_description = '识别到这是一件数码产品，外观成色良好，品牌型号无法精确判断。';
+  const bzy_reply = bzy_question
+    ? '关于你发的这件商品（' + bzy_question + '）：根据图片分析，外观成色良好。建议拍摄更清晰的细节图，并在发布时标注品牌、型号和成色。预估价格区间在 200-800 元之间。'
+    : '我看到了这张图片，外观成色良好。如果有具体问题可以补充一句，我来帮你估价或建议怎么描述。';
+
+  bzy_response(res, 0, 'ok', {
+    bzy_reply: bzy_reply,
+    bzy_image_description: bzy_image_description,
+    bzy_session_id: bzy_session_id
   });
 });
 

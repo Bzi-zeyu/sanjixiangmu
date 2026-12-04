@@ -33,18 +33,18 @@
   function bzy_renderUser() {
     var bzy_user = bzy_auth.getUser();
     var bzy_name = bzy_page.get('[data-bzy-me-name]');
-    var bzy_uid = bzy_page.get('[data-bzy-me-uid]');
+    var bzy_fish = bzy_page.get('[data-bzy-me-fish]');
     var bzy_guest = bzy_page.get('[data-bzy-mine-guest]');
     var bzy_logout = bzy_page.get('[data-bzy-logout]');
 
     if (bzy_user) {
       bzy_name.textContent = bzy_user.nickname + ' ›';
-      bzy_uid.textContent = '闲鱼号：' + bzy_user.account;
+      bzy_fish.textContent = '鱼力值 638';
       bzy_guest.hidden = true;
       bzy_logout.hidden = false;
     } else {
       bzy_name.textContent = '未登录 ›';
-      bzy_uid.textContent = '登录后查看发布与收藏';
+      bzy_fish.textContent = '鱼力值 0';
       bzy_guest.hidden = false;
       bzy_logout.hidden = true;
     }

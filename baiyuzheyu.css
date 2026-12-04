@@ -761,11 +761,11 @@ input {
 }
 
 .bzy-cate__cell {
-  flex: 0 0 63px;
+  flex: 0 0 64px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   cursor: pointer;
   transition: transform var(--bzy-dur-fast);
 }
@@ -774,18 +774,26 @@ input {
   transform: scale(0.9);
 }
 
-/* 图标：直接浮在白底上的彩色图形，不加底色方块 */
+/* 图标：彩色圆角方块，贴近闲鱼真实金刚区 */
 .bzy-cate__icon {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 15px;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
   background: #fff5d6;
-  font-size: 28px;
+  font-size: 30px;
   line-height: 1;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 0;
+  margin: 0;
+}
+
+/* emoji 字符垂直居中补偿 */
+.bzy-cate__icon > * {
+  display: block;
+  line-height: 1;
 }
 
 /* 不同分类使用不同的浅色图标底，贴近闲鱼金刚区的多彩图标 */
@@ -810,7 +818,7 @@ input {
 }
 
 .bzy-cate__text {
-  font-size: 11px;
+  font-size: 13px;
   color: #333;
   white-space: nowrap;
 }
@@ -1561,10 +1569,19 @@ input {
   }
 
   .bzy-cate__icon {
-    width: 54px;
-    height: 54px;
+    width: 56px;
+    height: 56px;
     border-radius: 18px;
-    font-size: 32px;
+    font-size: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .bzy-cate__icon > * {
+    display: block;
+    line-height: 1;
   }
 
   .bzy-cate__text {
@@ -1736,13 +1753,22 @@ input {
   }
 
   .bzy-cate__cell {
-    flex: 0 0 60px;
+    flex: 0 0 64px;
   }
 
   .bzy-cate__icon {
-    width: 40px;
-    height: 40px;
-    font-size: 31px;
+    width: 56px;
+    height: 56px;
+    font-size: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .bzy-cate__icon > * {
+    display: block;
+    line-height: 1;
   }
 
   .bzy-cate__text,
@@ -3661,3 +3687,316 @@ input {
   padding: 12px; border-radius: 12px; background: #fff;
   color: #6a6a6e; font-size: 13px; text-decoration: none;
 }
+
+/* ============================================================
+   闲鱼真实风格登录页（2026-12-04 新增）
+   ============================================================ */
+
+/* 顶栏：X关闭 + 更多 */
+.bzy-xy-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+}
+.bzy-xy-close { color: #333; display: flex; align-items: center; }
+.bzy-xy-more { color: #333; font-size: 16px; }
+
+/* 主体背景 */
+.bzy-xy-body {
+  background: #f5f5f5;
+  min-height: 100%;
+  padding: 20px 28px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 大黄色圆形 logo */
+.bzy-xy-logo {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: #ffd400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: bold;
+  color: #000;
+  margin-top: 30px;
+  margin-bottom: 16px;
+}
+
+/* 标题 */
+.bzy-xy-title {
+  font-size: 22px;
+  font-weight: bold;
+  color: #000;
+  margin-bottom: 50px;
+}
+
+/* 表单 */
+.bzy-xy-form {
+  width: 100%;
+}
+
+/* 输入框：下划线式 */
+.bzy-xy-field {
+  position: relative;
+  margin-bottom: 4px;
+}
+.bzy-xy-input {
+  width: 100%;
+  border: none;
+  border-bottom: 1.5px solid #ddd;
+  background: transparent;
+  padding: 14px 0;
+  font-size: 16px;
+  color: #333;
+  outline: none;
+}
+.bzy-xy-input::placeholder { color: #999; }
+.bzy-xy-input:focus { border-bottom-color: #ffd400; }
+
+/* 忘记密码 */
+.bzy-xy-forget {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: #666;
+  cursor: pointer;
+}
+
+/* 黄色大按钮 */
+.bzy-xy-btn {
+  width: 100%;
+  background: #ffd400;
+  border: none;
+  border-radius: 25px;
+  padding: 16px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #000;
+  margin-top: 36px;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.bzy-xy-btn:active { transform: scale(0.98); }
+
+/* 协议勾选 */
+.bzy-xy-agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: 12px;
+  color: #999;
+  cursor: pointer;
+}
+.bzy-xy-agree input { margin-top: 2px; accent-color: #ffd400; }
+.bzy-xy-agree span { line-height: 1.5; }
+
+/* 其他登录方式 */
+.bzy-xy-other {
+  margin-top: 60px;
+  width: 100%;
+  text-align: center;
+}
+.bzy-xy-other__line {
+  font-size: 13px;
+  color: #bbb;
+  margin-bottom: 24px;
+}
+.bzy-xy-other__list {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+}
+.bzy-xy-other__item {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.bzy-xy-other__tao { background: #e0f7fa; color: #ff6a00; }
+.bzy-xy-other__zhi { background: #e8f0fe; color: #1677ff; }
+.bzy-xy-other__phone { background: #f5f5f5; color: #333; }
+.bzy-xy-other__id { background: #fce8e6; color: #d93025; font-size: 12px; }
+
+/* 底部卡通 */
+.bzy-xy-mascots {
+  margin-top: 40px;
+  display: flex;
+  gap: 12px;
+  font-size: 28px;
+  opacity: 0.8;
+}
+
+/* 注册入口 */
+.bzy-xy-reg {
+  margin-top: 24px;
+  font-size: 13px;
+  color: #999;
+}
+.bzy-xy-reg a { color: #ff6a00; text-decoration: none; }
+
+/* ============================================================
+   闲鱼真实风格「我的」页（2026-12-04 新增）
+   ============================================================ */
+
+/* 顶栏：头像 + 昵称 + 鱼力值 */
+.bzy-xy-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+}
+.bzy-xy-topbar__left { display: flex; align-items: center; gap: 12px; }
+.bzy-xy-avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: #e8eaed; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.bzy-xy-avatar__img { font-size: 28px; }
+.bzy-xy-topbar__who { display: flex; flex-direction: column; gap: 4px; }
+.bzy-xy-topbar__name { font-size: 20px; font-weight: bold; color: #000; }
+.bzy-xy-topbar__fish { font-size: 13px; color: #999; }
+.bzy-xy-topbar__tools { display: flex; gap: 20px; }
+.bzy-xy-tool { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #333; cursor: pointer; }
+.bzy-xy-tool span { font-size: 11px; color: #666; }
+
+/* 会员横幅 */
+.bzy-xy-banner {
+  margin: 0 16px 12px;
+  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.bzy-xy-banner__info { display: flex; flex-direction: column; gap: 6px; }
+.bzy-xy-banner__title { font-size: 20px; font-weight: bold; color: #1565c0; }
+.bzy-xy-banner__desc { font-size: 13px; color: #546e7a; display: flex; align-items: center; gap: 8px; }
+.bzy-xy-banner__btn {
+  display: inline-block; background: #000; color: #fff;
+  font-size: 12px; padding: 3px 10px; border-radius: 4px;
+}
+.bzy-xy-banner__coupon { display: flex; flex-direction: column; align-items: center; }
+.bzy-xy-banner__coupon-icon { font-size: 32px; }
+.bzy-xy-banner__coupon-tag { font-size: 11px; color: #e65100; font-weight: bold; }
+
+/* 闲鱼回收 */
+.bzy-xy-recycle {
+  margin: 0 16px 12px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+}
+.bzy-xy-recycle__head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.bzy-xy-recycle__title { font-size: 16px; font-weight: bold; color: #000; }
+.bzy-xy-recycle__sub { font-size: 13px; color: #999; }
+.bzy-xy-recycle__items { display: flex; gap: 16px; }
+.bzy-xy-recycle__item { flex: 1; display: flex; gap: 8px; align-items: center; }
+.bzy-xy-recycle__tag {
+  font-size: 10px; padding: 2px 6px; border-radius: 4px;
+}
+.bzy-xy-recycle__tag--hot { background: #ffebee; color: #c62828; }
+.bzy-xy-recycle__tag--rec { background: #e8f5e9; color: #2e7d32; }
+.bzy-xy-recycle__info { display: flex; flex-direction: column; gap: 2px; }
+.bzy-xy-recycle__name { font-size: 14px; color: #333; }
+.bzy-xy-recycle__price { font-size: 13px; color: #999; }
+.bzy-xy-recycle__price b { color: #ff6a00; font-size: 16px; }
+
+/* 功能图标行 */
+.bzy-xy-tools {
+  margin: 0 16px 12px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px 8px;
+  display: flex;
+  justify-content: space-around;
+}
+.bzy-xy-tool__item {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font-size: 12px; color: #333; cursor: pointer;
+}
+.bzy-xy-tool__icon {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: #fff;
+}
+.bzy-xy-tool__icon--yellow { background: #ffd400; color: #333; }
+.bzy-xy-tool__icon--red { background: #ff5252; }
+.bzy-xy-tool__icon--orange { background: #ff9800; }
+.bzy-xy-tool__icon--green { background: #4caf50; }
+.bzy-xy-tool__icon--blue { background: #2196f3; }
+
+/* 彩色卡片区 */
+.bzy-xy-cards {
+  margin: 0 16px 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+.bzy-xy-card {
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 80px;
+  cursor: pointer;
+}
+.bzy-xy-card--yellow { background: linear-gradient(135deg, #fff9c4, #fff176); grid-row: span 2; }
+.bzy-xy-card--green { background: linear-gradient(135deg, #c8e6c9, #a5d6a7); }
+.bzy-xy-card--purple { background: linear-gradient(135deg, #e1bee7, #ce93d8); }
+.bzy-xy-card__head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: bold; color: #333; }
+.bzy-xy-card__go { font-size: 12px; color: #ff6a00; background: rgba(255,255,255,0.6); padding: 2px 6px; border-radius: 4px; }
+.bzy-xy-card__sub { font-size: 11px; color: #666; margin-top: 4px; }
+.bzy-xy-card__go-btn {
+  display: inline-block; margin-top: 8px;
+  background: rgba(255,255,255,0.7); font-size: 12px;
+  padding: 2px 8px; border-radius: 4px; color: #333;
+}
+
+/* 退出登录 */
+.bzy-mine-logout {
+  margin: 16px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  font-size: 15px;
+  color: #d93025;
+  cursor: pointer;
+}
+
+/* ============================================================
+   商品详情页轮播图（2026-12-04 新增）
+   ============================================================ */
+
+.bzy-swiper {
+  position: relative; width: 100%; height: 320px; overflow: hidden;
+  background: #f5f5f5;
+}
+.bzy-swiper__img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: 0; transition: opacity 0.3s ease;
+}
+.bzy-swiper__img--on { opacity: 1; }
+
+.bzy-swiper__dots {
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 6px; z-index: 2;
+}
+.bzy-swiper__dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.5); cursor: pointer; transition: all 0.2s;
+}
+.bzy-swiper__dot--on { background: #fff; width: 16px; border-radius: 3px; }

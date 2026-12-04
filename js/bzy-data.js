@@ -437,4 +437,13 @@
     apiSearch: bzy_apiSearch,
     apiDetail: bzy_apiDetail
   };
+  /* 小写别名，兼容 bzy-app.js / bzy-detail.js */
+  function bzy_escHtml(bzy_str) {
+    return String(bzy_str == null ? '' : bzy_str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  bzy_global.bzy_data = bzy_global.BZY_DATA;
+  bzy_global.bzy_data.products = bzy_products;
+  bzy_global.bzy_data.escape = bzy_escHtml;
 })(window);
