@@ -75,74 +75,7 @@
     <!-- 消息滚动区（flex:1 撑满中间） -->
     <div class="bzy-msg-scroll">
       <div data-bzy-msg-list>
-      <!-- 聊天消息 -->
-      <div class="bzy-msg-item" data-bzy-msg-item data-bzy-type="chat" onclick="bzy_openChat('买家小明')">
-        <div class="bzy-msg-avatar">🧑</div>
-        <div class="bzy-msg-body">
-          <div class="bzy-msg-name">买家小明</div>
-          <div class="bzy-msg-preview">这个 iPad 还在吗？能便宜点吗？</div>
-        </div>
-        <div class="bzy-msg-right">
-          <div class="bzy-msg-time">10:30</div>
-          <span class="bzy-msg-badge">2</span>
-        </div>
-      </div>
-
-      <div class="bzy-msg-item" data-bzy-msg-item data-bzy-type="chat" onclick="bzy_openChat('卖家阿华')">
-        <div class="bzy-msg-avatar" style="background:#4ec9b0;">👩</div>
-        <div class="bzy-msg-body">
-          <div class="bzy-msg-name">卖家阿华</div>
-          <div class="bzy-msg-preview">好的，已经发货了，单号 SF1234567890</div>
-        </div>
-        <div class="bzy-msg-right">
-          <div class="bzy-msg-time">昨天</div>
-        </div>
-      </div>
-
-      <div class="bzy-msg-item" data-bzy-msg-item data-bzy-type="chat" onclick="bzy_openChat('买家小李')">
-        <div class="bzy-msg-avatar" style="background:#ff9a3d;">🧔</div>
-        <div class="bzy-msg-body">
-          <div class="bzy-msg-name">买家小李</div>
-          <div class="bzy-msg-preview">收到货了，吉他成色很好，谢谢！</div>
-        </div>
-        <div class="bzy-msg-right">
-          <div class="bzy-msg-time">周三</div>
-        </div>
-      </div>
-
-      <!-- 系统消息 -->
-      <div class="bzy-msg-item" data-bzy-msg-item data-bzy-type="sys" onclick="bzy_openSys()">
-        <div class="bzy-msg-avatar" style="background:#569cd6;">🔔</div>
-        <div class="bzy-msg-body">
-          <div class="bzy-msg-name">闲鱼通知</div>
-          <div class="bzy-msg-preview">你的商品「iPad Air 5」已上架成功</div>
-        </div>
-        <div class="bzy-msg-right">
-          <div class="bzy-msg-time">12-08</div>
-          <span class="bzy-msg-badge">1</span>
-        </div>
-      </div>
-
-      <div class="bzy-msg-item" data-bzy-msg-item data-bzy-type="sys" onclick="bzy_openSys()">
-        <div class="bzy-msg-avatar" style="background:#6a9955;">💰</div>
-        <div class="bzy-msg-body">
-          <div class="bzy-msg-name">交易提醒</div>
-          <div class="bzy-msg-preview">你有一笔退款申请待处理，请及时查看</div>
-        </div>
-        <div class="bzy-msg-right">
-          <div class="bzy-msg-time">12-07</div>
-        </div>
-      </div>
-
-      <div class="bzy-msg-item" data-bzy-msg-item data-bzy-type="sys" onclick="bzy_openSys()">
-        <div class="bzy-msg-avatar" style="background:#ce9178;">📢</div>
-        <div class="bzy-msg-body">
-          <div class="bzy-msg-name">活动公告</div>
-          <div class="bzy-msg-preview">双十二大促开启，发布商品享流量扶持！</div>
-        </div>
-        <div class="bzy-msg-right">
-          <div class="bzy-msg-time">12-05</div>
-        </div>
+        <!-- 消息项由 JS 从 /api/messages/list 动态渲染 -->
       </div>
     <!-- 空状态（始终显示在列表底部；整页无消息时居中） -->
     <div class="bzy-msg-empty" data-bzy-msg-empty>
@@ -205,7 +138,62 @@
 
 <script>
 /**
- * Tab 切换筛选消息列表；空状态始终显示在列表底部
+ * 从后端 API 加载消息列表并渲染
+ */
+async function bzy_loadMessages() {
+  try {
+    const resp = await fetch('/api/messages/list');
+    const json = await resp.json();
+    if (json.code !== 0) return;
+    bzy_renderMessages(json.data.list);
+    // 更新 TabBar 未读角标
+    const badge = document.querySelector('.bzy-tabbar__badge');
+    if (badge) badge.textContent = json.data.unread;
+  } catch (e) {
+    // API 不可用时静默（GitHub Pages 无后端）
+  }
+}
+
+/**
+ * 渲染消息列表
+ * @param {Array} list - 消息数组 [{id, type, from_name, avatar, preview, time_label, is_read}]
+ */
+function bzy_renderMessages(list) {
+  const container = document.querySelector('[data-bzy-msg-list]');
+  container.innerHTML = list.map(m => {
+    const badge = m.is_read === 0 ? `<span class="bzy-msg-badge">1</span>` : '';
+    const bg = m.type === 'sys' ? 'background:#569cd6;' : '';
+    return `
+      <div class="bzy-msg-item" data-bzy-msg-item data-bzy-type="${m.type}" data-bzy-id="${m.id}" onclick="bzy_msgClick(${m.id})">
+        <div class="bzy-msg-avatar" style="${bg}">${m.avatar}</div>
+        <div class="bzy-msg-body">
+          <div class="bzy-msg-name">${m.from_name}</div>
+          <div class="bzy-msg-preview">${m.preview}</div>
+        </div>
+        <div class="bzy-msg-right">
+          <div class="bzy-msg-time">${m.time_label}</div>
+          ${badge}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/**
+ * 消息点击：标记已读
+ * @param {number} id - 消息 ID
+ */
+async function bzy_msgClick(id) {
+  try {
+    await fetch('/api/messages/read', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id })
+    });
+  } catch (e) {}
+}
+
+/**
+ * Tab 切换筛选消息列表
  * @param {string} tab - 当前选中的 tab（all/chat/sys）
  */
 function bzy_switchTab(tab) {
@@ -219,31 +207,13 @@ function bzy_switchTab(tab) {
     item.style.display = show ? '' : 'none';
     if (show) visible++;
   });
-  // 空状态始终显示在列表底部（margin-top:auto 推到下方），仅当整页无消息时居中
   const empty = document.querySelector('[data-bzy-msg-empty]');
   empty.classList.toggle('bzy-msg-empty--center', visible === 0);
-  empty.style.display = '';
 }
 
 document.querySelectorAll('[data-bzy-msg-tab]').forEach(el => {
   el.addEventListener('click', () => bzy_switchTab(el.dataset.bzyMsgTab));
 });
-
-/**
- * 打开聊天会话（跳转到 AI 客服演示）
- * @param {string} name - 聊天对象名称
- */
-function bzy_openChat(name) {
-  alert('与 ' + name + ' 的聊天会话（演示跳转）');
-  // window.location.href = 'service.html';
-}
-
-/**
- * 打开系统消息详情
- */
-function bzy_openSys() {
-  alert('系统消息详情（演示）');
-}
 
 /**
  * 更新状态栏时间
@@ -256,6 +226,9 @@ function bzy_updateClock() {
 }
 bzy_updateClock();
 setInterval(bzy_updateClock, 30000);
+
+// 页面加载后获取消息
+bzy_loadMessages();
 </script>
 
 </body>

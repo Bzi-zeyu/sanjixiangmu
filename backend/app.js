@@ -49,6 +49,16 @@ bzy_db.exec(`
     goods_id INTEGER NOT NULL,
     created_at TEXT DEFAULT (datetime('now', 'localtime'))
   );
+  CREATE TABLE IF NOT EXISTS bzy_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    type TEXT NOT NULL DEFAULT 'chat',
+    from_name TEXT NOT NULL,
+    avatar TEXT DEFAULT '🧑',
+    preview TEXT DEFAULT '',
+    time_label TEXT DEFAULT '',
+    is_read INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT (datetime('now', 'localtime'))
+  );
 `);
 
 // 初始化测试数据
@@ -77,6 +87,24 @@ if (bzy_userCount === 0) {
   bzy_db.prepare('INSERT INTO bzy_users (phone, nickname, password) VALUES (?, ?, ?)')
     .run('13800138000', 'bzy', '123456');
   console.log('[bzy] 已插入默认用户: bzy / 123456');
+}
+
+// 初始化消息测试数据
+const bzy_msgCount = bzy_db.prepare('SELECT COUNT(*) as c FROM bzy_messages').get().c;
+if (bzy_msgCount === 0) {
+  const bzy_msgInsert = bzy_db.prepare(
+    'INSERT INTO bzy_messages (type, from_name, avatar, preview, time_label, is_read) VALUES (?, ?, ?, ?, ?, ?)'
+  );
+  const bzy_msgs = [
+    ['chat', '买家小明', '🧑', '这个 iPad 还在吗？能便宜点吗？', '10:30', 0],
+    ['chat', '卖家阿华', '👩', '好的，已经发货了，单号 SF1234567890', '昨天', 1],
+    ['chat', '买家小李', '🧔', '收到货了，吉他成色很好，谢谢！', '周三', 1],
+    ['sys', '闲鱼通知', '🔔', '你的商品「iPad Air 5」已上架成功', '12-08', 0],
+    ['sys', '交易提醒', '💰', '你有一笔退款申请待处理，请及时查看', '12-07', 1],
+    ['sys', '活动公告', '📢', '双十二大促开启，发布商品享流量扶持！', '12-05', 1]
+  ];
+  bzy_msgs.forEach(m => bzy_msgInsert.run(...m));
+  console.log('[bzy] 已插入 6 条消息测试数据');
 }
 
 // ========== API 接口 ==========
@@ -189,6 +217,7 @@ bzy_app.get('/api/admin/stat/overview', (req, res) => {
   const totalGoods = bzy_db.prepare('SELECT COUNT(*) as c FROM bzy_goods').get().c;
   const totalUsers = bzy_db.prepare('SELECT COUNT(*) as c FROM bzy_users').get().c;
   const totalFav = bzy_db.prepare('SELECT COUNT(*) as c FROM bzy_favorites').get().c;
+  const totalMsgs = bzy_db.prepare('SELECT COUNT(*) as c FROM bzy_messages').get().c;
 
   // 按分类统计
   const byCategory = bzy_db.prepare(`SELECT category, COUNT(*) as count FROM bzy_goods GROUP BY category`).all();
@@ -203,8 +232,27 @@ bzy_app.get('/api/admin/stat/overview', (req, res) => {
   `).all();
 
   bzy_response(res, 0, 'ok', {
-    totalGoods, totalUsers, totalFav, byCategory, recent7
+    totalGoods, totalUsers, totalFav, totalMsgs, byCategory, recent7
   });
+});
+
+// 10. 消息列表
+bzy_app.get('/api/messages/list', (req, res) => {
+  const type = req.query.type;
+  let where = '';
+  const params = [];
+  if (type && type !== 'all') { where = 'WHERE type = ?'; params.push(type); }
+  const list = bzy_db.prepare(`SELECT * FROM bzy_messages ${where} ORDER BY id DESC`).all(...params);
+  const unread = bzy_db.prepare(`SELECT COUNT(*) as c FROM bzy_messages WHERE is_read = 0`).get().c;
+  bzy_response(res, 0, 'ok', { total: list.length, unread, list });
+});
+
+// 11. 消息标记已读
+bzy_app.post('/api/messages/read', (req, res) => {
+  const id = parseInt(req.body && req.body.id);
+  if (!id) return bzy_response(res, 1, '缺少 id');
+  bzy_db.prepare('UPDATE bzy_messages SET is_read = 1 WHERE id = ?').run(id);
+  bzy_response(res, 0, 'ok');
 });
 
 /* ========== AI 客服接口 ========== */
