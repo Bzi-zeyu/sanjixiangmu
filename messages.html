@@ -25,8 +25,11 @@
 .bzy-msg-right{flex-shrink:0;margin-left:10px;text-align:right;}
 .bzy-msg-time{font-size:11px;color:#ccc;}
 .bzy-msg-badge{display:inline-block;min-width:18px;height:18px;line-height:18px;text-align:center;background:#ff4f00;color:#fff;font-size:11px;border-radius:9px;padding:0 5px;margin-top:4px;}
-.bzy-msg-empty{text-align:center;padding:60px 20px;color:#ccc;}
+.bzy-msg-empty{margin-top:auto;padding:30px 20px;text-align:center;color:#ccc;}
+.bzy-msg-empty--center{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
 .bzy-msg-empty__icon{font-size:48px;margin-bottom:12px;}
+/* 消息滚动区：flex:1 撑满中间，把 TabBar 推到底部 */
+.bzy-msg-scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
 /* 顶栏（复用全局未定义类，在此补齐样式） */
 .bzy-login-top{display:flex;justify-content:space-between;align-items:center;height:48px;padding:0 8px;background:#fff;flex-shrink:0;}
 .bzy-login-top__btn{display:flex;align-items:center;justify-content:center;width:36px;height:36px;color:#111;cursor:pointer;}
@@ -69,8 +72,9 @@
       <div class="bzy-msg-tab" data-bzy-msg-tab="sys">系统</div>
     </div>
 
-    <!-- 消息列表 -->
-    <div data-bzy-msg-list>
+    <!-- 消息滚动区（flex:1 撑满中间） -->
+    <div class="bzy-msg-scroll">
+      <div data-bzy-msg-list>
       <!-- 聊天消息 -->
       <div class="bzy-msg-item" data-bzy-msg-item data-bzy-type="chat" onclick="bzy_openChat('买家小明')">
         <div class="bzy-msg-avatar">🧑</div>
@@ -140,13 +144,12 @@
           <div class="bzy-msg-time">12-05</div>
         </div>
       </div>
-    </div>
-
-    <!-- 空状态（默认隐藏） -->
-    <div class="bzy-msg-empty" data-bzy-msg-empty style="display:none;">
+    <!-- 空状态（始终显示在列表底部；整页无消息时居中） -->
+    <div class="bzy-msg-empty" data-bzy-msg-empty>
       <div class="bzy-msg-empty__icon">📭</div>
-      <div>暂无消息</div>
+      <div>暂无最新消息</div>
     </div>
+    </div><!-- /.bzy-msg-scroll -->
 
     <!-- 底部 TabBar（与首页一致） -->
     <nav class="bzy-tabbar">
@@ -202,7 +205,7 @@
 
 <script>
 /**
- * Tab 切换筛选消息列表
+ * Tab 切换筛选消息列表；空状态始终显示在列表底部
  * @param {string} tab - 当前选中的 tab（all/chat/sys）
  */
 function bzy_switchTab(tab) {
@@ -216,7 +219,10 @@ function bzy_switchTab(tab) {
     item.style.display = show ? '' : 'none';
     if (show) visible++;
   });
-  document.querySelector('[data-bzy-msg-empty]').style.display = visible === 0 ? '' : 'none';
+  // 空状态始终显示在列表底部（margin-top:auto 推到下方），仅当整页无消息时居中
+  const empty = document.querySelector('[data-bzy-msg-empty]');
+  empty.classList.toggle('bzy-msg-empty--center', visible === 0);
+  empty.style.display = '';
 }
 
 document.querySelectorAll('[data-bzy-msg-tab]').forEach(el => {
