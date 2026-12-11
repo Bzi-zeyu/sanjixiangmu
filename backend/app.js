@@ -255,6 +255,14 @@ bzy_app.post('/api/messages/read', (req, res) => {
   bzy_response(res, 0, 'ok');
 });
 
+// 12. 后台 - 删除消息
+bzy_app.delete('/api/admin/messages/delete/:id', (req, res) => {
+  const id = parseInt(req.params.id);
+  if (!id) return bzy_response(res, 1, '缺少 id');
+  bzy_db.prepare('DELETE FROM bzy_messages WHERE id = ?').run(id);
+  bzy_response(res, 0, 'ok');
+});
+
 /* ========== AI 客服接口 ========== */
 
 /**

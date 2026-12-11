@@ -134,6 +134,7 @@
     <a class="bzy-admin-nav" data-bzy-tab="goods">📦 商品管理</a>
     <a class="bzy-admin-nav" data-bzy-tab="users">👥 用户管理</a>
     <a class="bzy-admin-nav" data-bzy-tab="favs">❤️ 收藏管理</a>
+    <a class="bzy-admin-nav" data-bzy-tab="msgs">💬 消息管理</a>
   </aside>
 
   <!-- 主内容 -->
@@ -209,6 +210,21 @@
             <tr><th>ID</th><th>用户</th><th>商品ID</th><th>收藏时间</th><th>操作</th></tr>
           </thead>
           <tbody id="bzy_favs_tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 消息管理 -->
+    <div data-bzy-panel="msgs" hidden>
+      <div class="bzy-admin-card">
+        <div class="bzy-admin-form">
+          <button class="bzy-admin-btn bzy-admin-btn--primary" data-bzy-action="addMsg">+ 新增消息</button>
+        </div>
+        <table class="bzy-admin-table">
+          <thead>
+            <tr><th>ID</th><th>类型</th><th>发送方</th><th>摘要</th><th>时间标签</th><th>状态</th><th>操作</th></tr>
+          </thead>
+          <tbody id="bzy_msgs_tbody"></tbody>
         </table>
       </div>
     </div>
@@ -306,6 +322,7 @@
       if (tab === 'goods') loadGoods();
       if (tab === 'users') loadUsers();
       if (tab === 'favs') loadFavs();
+      if (tab === 'msgs') loadMsgs();
     });
   });
 
@@ -474,6 +491,25 @@
       });
   };
 
+  /**
+   * 删除消息
+   * @param {number} id - 消息 ID
+   */
+  window.bzyDelMsg = function (id) {
+    if (!confirm('确定删除消息 #' + id + ' 吗？')) return;
+    fetch(BZY_API + '/admin/messages/delete/' + id, { method: 'DELETE' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.code === 0) {
+          alert('删除成功');
+          loadMsgs();
+          loadDashboard();
+        } else {
+          alert('删除失败: ' + j.msg);
+        }
+      });
+  };
+
   // 点击上传框 → 打开文件选择（支持多选）
   document.getElementById('bzy_img_upload_box').addEventListener('click', function () {
     document.getElementById('bzy_f_img_file').click();
@@ -577,6 +613,32 @@
   function loadFavs() {
     document.getElementById('bzy_favs_tbody').innerHTML =
       '<tr><td>1</td><td>bzy</td><td>3</td><td>2026-12-02</td><td><button class="bzy-admin-btn bzy-admin-btn--danger">取消</button></td></tr>';
+  }
+
+  /**
+   * 加载消息列表
+   */
+  function loadMsgs() {
+    fetch(BZY_API + '/messages/list')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.code !== 0) return;
+        var list = j.data.list;
+        var tbody = document.getElementById('bzy_msgs_tbody');
+        tbody.innerHTML = list.map(function (m) {
+          var typeLabel = m.type === 'chat' ? '💬 聊天' : '🔔 系统';
+          var readLabel = m.is_read === 0
+            ? '<span style="color:#e74c3c;font-weight:600;">● 未读</span>'
+            : '<span style="color:#27ae60;">已读</span>';
+          return '<tr><td>' + m.id + '</td>' +
+            '<td>' + typeLabel + '</td>' +
+            '<td>' + m.from_name + '</td>' +
+            '<td style="max-width:280px;">' + m.preview + '</td>' +
+            '<td>' + m.time_label + '</td>' +
+            '<td>' + readLabel + '</td>' +
+            '<td><button class="bzy-admin-btn bzy-admin-btn--danger" onclick="bzyDelMsg(' + m.id + ')">删除</button></td></tr>';
+        }).join('');
+      });
   }
 
   // 初始化
