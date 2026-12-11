@@ -121,10 +121,22 @@
 <header class="bzy-admin-header">
   <h1>闲鱼 · 后台管理系统</h1>
   <div>
-    <span style="margin-right:16px;font-size:13px;">管理员：bzy</span>
-    <a href="index.html">← 返回前台</a>
+    <span style="margin-right:16px;font-size:13px;">管理员：<span id="bzy_admin_display_name">bzy</span></span>
+    <a href="index.html" style="margin-right:12px;">← 返回前台</a>
+    <a href="javascript:;" onclick="bzyAdminLogout()" style="background:rgba(255,255,255,.15);padding:4px 10px;border-radius:4px;">退出登录</a>
   </div>
 </header>
+
+<script>
+// 顶部显示真实管理员昵称
+(function () {
+  var name = localStorage.getItem('bzy_admin_name');
+  if (name) {
+    var el = document.getElementById('bzy_admin_display_name');
+    if (el) el.textContent = name;
+  }
+})();
+</script>
 
 <div class="bzy-admin-layout">
 
