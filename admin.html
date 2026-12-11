@@ -310,6 +310,15 @@
   var bzy_editingId = null;
   var bzy_imgList = []; // 当前编辑的图片数组
 
+  /**
+   * 构造带身份标识的请求头
+   * @returns {object} headers 对象
+   */
+  function bzy_adminHeaders() {
+    var user = (window.BZY_AUTH && BZY_AUTH.getUser()) || {};
+    return { 'Content-Type': 'application/json', 'x-bzy-phone': user.phone || '' };
+  }
+
   // 侧边栏切换
   document.querySelectorAll('.bzy-admin-nav').forEach(function (nav) {
     nav.addEventListener('click', function () {
@@ -330,7 +339,7 @@
    * 加载仪表盘数据
    */
   function loadDashboard() {
-    fetch(BZY_API + '/admin/stat/overview')
+    fetch(BZY_API + '/admin/stat/overview', { headers: bzy_adminHeaders() })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (j.code !== 0) return;
@@ -478,7 +487,7 @@
    */
   window.bzyDelGoods = function (id) {
     if (!confirm('确定删除商品 #' + id + ' 吗？')) return;
-    fetch(BZY_API + '/admin/goods/delete/' + id, { method: 'DELETE' })
+    fetch(BZY_API + '/admin/goods/delete/' + id, { method: 'DELETE', headers: bzy_adminHeaders() })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (j.code === 0) {
@@ -497,7 +506,7 @@
    */
   window.bzyDelMsg = function (id) {
     if (!confirm('确定删除消息 #' + id + ' 吗？')) return;
-    fetch(BZY_API + '/admin/messages/delete/' + id, { method: 'DELETE' })
+    fetch(BZY_API + '/admin/messages/delete/' + id, { method: 'DELETE', headers: bzy_adminHeaders() })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (j.code === 0) {
@@ -571,7 +580,7 @@
 
     fetch(url, {
       method: method,
-      headers: { 'Content-Type': 'application/json' },
+      headers: bzy_adminHeaders(),
       body: JSON.stringify(body)
     })
       .then(function (r) { return r.json(); })

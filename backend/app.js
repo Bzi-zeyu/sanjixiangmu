@@ -120,6 +120,21 @@ function bzy_response(res, code, msg, data) {
   res.json({ code: code, msg: msg, data: data || null });
 }
 
+/**
+ * 后台鉴权中间件：校验请求头 x-bzy-phone 是否对应用户表中的真实用户
+ * 未携带或不存在时返回 401，阻止访问任何 /api/admin/* 接口
+ */
+function bzy_adminAuth(req, res, next) {
+  const phone = req.headers['x-bzy-phone'];
+  if (!phone) return bzy_response(res, 401, '未登录或缺少身份标识');
+  const user = bzy_db.prepare('SELECT phone FROM bzy_users WHERE phone = ?').get(phone);
+  if (!user) return bzy_response(res, 401, '身份无效，请重新登录');
+  next();
+}
+
+// 所有 /api/admin/* 接口统一走鉴权
+bzy_app.use('/api/admin', bzy_adminAuth);
+
 // 1. 商品列表（分页）
 bzy_app.get('/api/goods/list', (req, res) => {
   const page = parseInt(req.query.page) || 1;
