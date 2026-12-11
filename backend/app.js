@@ -312,6 +312,36 @@ bzy_app.delete('/api/admin/messages/delete/:id', (req, res) => {
   bzy_response(res, 0, 'ok');
 });
 
+// 13. 后台 - 管理员列表
+bzy_app.get('/api/admin/admins/list', (req, res) => {
+  const list = bzy_db.prepare('SELECT id, username, nickname, created_at FROM bzy_admins ORDER BY id ASC').all();
+  bzy_response(res, 0, 'ok', { list: list });
+});
+
+// 14. 后台 - 新增管理员
+bzy_app.post('/api/admin/admins/add', (req, res) => {
+  const { username, password, nickname } = req.body;
+  if (!username || !password) return bzy_response(res, 1, '账号和密码必填');
+  try {
+    const r = bzy_db.prepare('INSERT INTO bzy_admins (username, password, nickname) VALUES (?, ?, ?)')
+      .run(username, password, nickname || username);
+    bzy_response(res, 0, '新增成功', { id: r.lastInsertRowid });
+  } catch (e) {
+    bzy_response(res, 1, '该账号已存在');
+  }
+});
+
+// 15. 后台 - 删除管理员（默认 admin 不可删）
+bzy_app.delete('/api/admin/admins/delete/:id', (req, res) => {
+  const id = parseInt(req.params.id);
+  if (!id) return bzy_response(res, 1, '缺少 id');
+  const row = bzy_db.prepare('SELECT username FROM bzy_admins WHERE id = ?').get(id);
+  if (!row) return bzy_response(res, 1, '管理员不存在');
+  if (row.username === 'admin') return bzy_response(res, 1, '默认管理员不可删除');
+  bzy_db.prepare('DELETE FROM bzy_admins WHERE id = ?').run(id);
+  bzy_response(res, 0, '删除成功');
+});
+
 /* ========== AI 客服接口 ========== */
 
 /**

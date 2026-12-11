@@ -135,6 +135,7 @@
     <a class="bzy-admin-nav" data-bzy-tab="users">👥 用户管理</a>
     <a class="bzy-admin-nav" data-bzy-tab="favs">❤️ 收藏管理</a>
     <a class="bzy-admin-nav" data-bzy-tab="msgs">💬 消息管理</a>
+    <a class="bzy-admin-nav" data-bzy-tab="admins">🔐 管理员管理</a>
   </aside>
 
   <!-- 主内容 -->
@@ -225,6 +226,24 @@
             <tr><th>ID</th><th>类型</th><th>发送方</th><th>摘要</th><th>时间标签</th><th>状态</th><th>操作</th></tr>
           </thead>
           <tbody id="bzy_msgs_tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 管理员管理 -->
+    <div data-bzy-panel="admins" hidden>
+      <div class="bzy-admin-card">
+        <div class="bzy-admin-form">
+          <input id="bzy_new_admin_user" placeholder="新管理员账号" style="padding:8px 12px;border:1px solid #ddd;border-radius:6px;" />
+          <input id="bzy_new_admin_pass" type="password" placeholder="新管理员密码" style="padding:8px 12px;border:1px solid #ddd;border-radius:6px;" />
+          <input id="bzy_new_admin_name" placeholder="昵称（可选）" style="padding:8px 12px;border:1px solid #ddd;border-radius:6px;" />
+          <button class="bzy-admin-btn bzy-admin-btn--primary" id="bzy_add_admin_btn">+ 新增管理员</button>
+        </div>
+        <table class="bzy-admin-table">
+          <thead>
+            <tr><th>ID</th><th>账号</th><th>昵称</th><th>创建时间</th><th>操作</th></tr>
+          </thead>
+          <tbody id="bzy_admins_tbody"></tbody>
         </table>
       </div>
     </div>
@@ -375,6 +394,7 @@
       if (tab === 'users') loadUsers();
       if (tab === 'favs') loadFavs();
       if (tab === 'msgs') loadMsgs();
+      if (tab === 'admins') loadAdmins();
     });
   });
 
@@ -692,6 +712,66 @@
         }).join('');
       });
   }
+
+  /**
+   * 加载管理员列表
+   */
+  function loadAdmins() {
+    fetch(BZY_API + '/admin/admins/list', { headers: bzy_adminHeaders() })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.code !== 0) { alert(j.msg); return; }
+        var list = j.data.list;
+        var tbody = document.getElementById('bzy_admins_tbody');
+        tbody.innerHTML = list.map(function (a) {
+          var canDel = (a.username !== 'admin')
+            ? '<button class="bzy-admin-btn bzy-admin-btn--danger" onclick="bzyDelAdmin(' + a.id + ')">删除</button>'
+            : '<span style="color:#999;">不可删除</span>';
+          return '<tr><td>' + a.id + '</td>' +
+            '<td>' + a.username + '</td>' +
+            '<td>' + a.nickname + '</td>' +
+            '<td>' + a.created_at + '</td>' +
+            '<td>' + canDel + '</td></tr>';
+        }).join('');
+      });
+  }
+
+  /**
+   * 删除管理员
+   */
+  window.bzyDelAdmin = function (id) {
+    if (!confirm('确定删除该管理员账号？')) return;
+    fetch(BZY_API + '/admin/admins/delete/' + id, {
+      method: 'DELETE',
+      headers: bzy_adminHeaders()
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.code !== 0) { alert(j.msg); return; }
+        loadAdmins();
+      });
+  };
+
+  // 新增管理员按钮绑定
+  document.getElementById('bzy_add_admin_btn').addEventListener('click', function () {
+    var u = document.getElementById('bzy_new_admin_user').value.trim();
+    var p = document.getElementById('bzy_new_admin_pass').value.trim();
+    var n = document.getElementById('bzy_new_admin_name').value.trim();
+    if (!u || !p) { alert('账号和密码必填'); return; }
+    fetch(BZY_API + '/admin/admins/add', {
+      method: 'POST',
+      headers: bzy_adminHeaders(),
+      body: JSON.stringify({ username: u, password: p, nickname: n || u })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.code !== 0) { alert(j.msg); return; }
+        document.getElementById('bzy_new_admin_user').value = '';
+        document.getElementById('bzy_new_admin_pass').value = '';
+        document.getElementById('bzy_new_admin_name').value = '';
+        loadAdmins();
+      });
+  });
 
   // 初始化
   loadDashboard();
