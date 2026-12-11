@@ -85,9 +85,13 @@ if (bzy_goodsCount === 0) {
 const bzy_userCount = bzy_db.prepare('SELECT COUNT(*) as c FROM bzy_users').get().c;
 if (bzy_userCount === 0) {
   bzy_db.prepare('INSERT INTO bzy_users (phone, nickname, password) VALUES (?, ?, ?)')
-    .run('13800138000', 'bzy', '123456');
+    .run('13800000000', 'bzy', '123456');
   console.log('[bzy] 已插入默认用户: bzy / 123456');
 }
+
+// 迁移：把旧默认手机号 13800138000 更新为前端演示账号一致的 13800000000
+bzy_db.prepare('UPDATE bzy_users SET phone = ? WHERE phone = ?')
+  .run('13800000000', '13800138000');
 
 // 初始化消息测试数据
 const bzy_msgCount = bzy_db.prepare('SELECT COUNT(*) as c FROM bzy_messages').get().c;
