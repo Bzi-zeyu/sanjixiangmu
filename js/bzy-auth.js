@@ -8,6 +8,14 @@
 (function (bzy_global) {
   'use strict';
 
+  /* 管理员账号拦截：如果当前持有管理员 token，不允许浏览前台页面，跳回后台 */
+  var bzy_adminTok = localStorage.getItem('bzy_admin_token');
+  var bzy_curPage = location.pathname.split('/').pop() || 'index.html';
+  if (bzy_adminTok && bzy_curPage !== 'admin.html') {
+    location.replace('admin.html');
+    return;
+  }
+
   var bzy_usersKey = 'bzy_users_v1';
   var bzy_sessionKey = 'bzy_user_v1';
 

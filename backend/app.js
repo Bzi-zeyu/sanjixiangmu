@@ -59,6 +59,13 @@ bzy_db.exec(`
     is_read INTEGER DEFAULT 0,
     created_at TEXT DEFAULT (datetime('now', 'localtime'))
   );
+  CREATE TABLE IF NOT EXISTS bzy_admins (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    nickname TEXT DEFAULT '管理员',
+    created_at TEXT DEFAULT (datetime('now', 'localtime'))
+  );
 `);
 
 // 初始化测试数据
@@ -111,6 +118,14 @@ if (bzy_msgCount === 0) {
   console.log('[bzy] 已插入 6 条消息测试数据');
 }
 
+// 初始化默认管理员
+const bzy_adminCount = bzy_db.prepare('SELECT COUNT(*) as c FROM bzy_admins').get().c;
+if (bzy_adminCount === 0) {
+  bzy_db.prepare('INSERT INTO bzy_admins (username, password, nickname) VALUES (?, ?, ?)')
+    .run('admin', 'admin123', '超级管理员');
+  console.log('[bzy] 已插入默认管理员: admin / admin123');
+}
+
 // ========== API 接口 ==========
 
 /**
@@ -125,18 +140,33 @@ function bzy_response(res, code, msg, data) {
 }
 
 /**
- * 后台鉴权中间件：校验请求头 x-bzy-phone 是否对应用户表中的真实用户
- * 未携带或不存在时返回 401，阻止访问任何 /api/admin/* 接口
+ * 后台鉴权中间件：校验请求头 x-bzy-admin-token 是否为有效管理员 token
+ * token 在管理员登录接口签发，存在内存 Map 中
  */
+const bzy_adminSessions = new Map();
+
 function bzy_adminAuth(req, res, next) {
-  const phone = req.headers['x-bzy-phone'];
-  if (!phone) return bzy_response(res, 401, '未登录或缺少身份标识');
-  const user = bzy_db.prepare('SELECT phone FROM bzy_users WHERE phone = ?').get(phone);
-  if (!user) return bzy_response(res, 401, '身份无效，请重新登录');
+  const token = req.headers['x-bzy-admin-token'];
+  if (!token) return bzy_response(res, 401, '未登录或缺少身份标识');
+  const session = bzy_adminSessions.get(token);
+  if (!session) return bzy_response(res, 401, '身份无效，请重新登录');
+  req.bzy_admin = session;
   next();
 }
 
-// 所有 /api/admin/* 接口统一走鉴权
+// 管理员登录（必须在鉴权中间件挂载之前定义）
+bzy_app.post('/api/admin/login', (req, res) => {
+  const { username, password } = req.body;
+  if (!username || !password) return bzy_response(res, 1, '参数不完整');
+  const admin = bzy_db.prepare('SELECT * FROM bzy_admins WHERE username = ?').get(username);
+  if (!admin) return bzy_response(res, 1, '管理员账号不存在');
+  if (admin.password !== password) return bzy_response(res, 1, '密码错误');
+  const token = 'admin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+  bzy_adminSessions.set(token, { username: admin.username, nickname: admin.nickname });
+  bzy_response(res, 0, '登录成功', { token: token, nickname: admin.nickname });
+});
+
+// 所有 /api/admin/* 接口统一走鉴权（登录接口已在上面单独放行）
 bzy_app.use('/api/admin', bzy_adminAuth);
 
 // 1. 商品列表（分页）
