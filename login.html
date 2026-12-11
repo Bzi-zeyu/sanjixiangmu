@@ -91,7 +91,87 @@
       <div class="bzy-xy-reg">
         还没有账号？<a href="register.html">立即注册</a>
       </div>
+
+      <!-- 角色切换：普通用户 / 管理员 -->
+      <div class="bzy-role-switch" style="margin-top:16px;text-align:center;font-size:13px;color:#999;">
+        <a href="javascript:;" id="bzy_switch_to_admin" style="color:#666;text-decoration:underline;">管理员入口</a>
+      </div>
+
+      <!-- 管理员登录表单（默认隐藏） -->
+      <form class="bzy-xy-form" id="bzy_admin_login_form" style="display:none;" novalidate>
+        <div class="bzy-xy-field">
+          <input class="bzy-xy-input" id="bzy_admin_account" type="text"
+                 placeholder="管理员账号" autocomplete="username">
+        </div>
+        <div class="bzy-xy-field">
+          <input class="bzy-xy-input" id="bzy_admin_password" type="password"
+                 placeholder="管理员密码" autocomplete="current-password">
+        </div>
+        <p class="bzy-lg-error" id="bzy_admin_error" style="color:#ff4444;font-size:13px;margin:8px 0;"></p>
+        <button class="bzy-xy-btn" type="submit">管理员登录</button>
+        <div style="margin-top:12px;text-align:center;">
+          <a href="javascript:;" id="bzy_switch_to_user" style="color:#999;font-size:13px;text-decoration:underline;">返回用户登录</a>
+        </div>
+      </form>
     </main>
+
+<script>
+/**
+ * 登录页角色切换 + 管理员登录逻辑
+ */
+(function () {
+  'use strict';
+  var userForm = document.querySelector('[data-bzy-panel="login"]');
+  var otherWays = document.querySelector('.bzy-xy-other');
+  var regEntry = document.querySelector('.bzy-xy-reg');
+  var roleSwitch = document.getElementById('bzy_switch_to_admin');
+  var adminForm = document.getElementById('bzy_admin_login_form');
+  var backLink = document.getElementById('bzy_switch_to_user');
+  var agreeBox = document.querySelector('.bzy-xy-agree');
+
+  function showAdmin() {
+    if (userForm) userForm.style.display = 'none';
+    if (otherWays) otherWays.style.display = 'none';
+    if (regEntry) regEntry.style.display = 'none';
+    if (roleSwitch) roleSwitch.parentElement.style.display = 'none';
+    if (agreeBox) agreeBox.style.display = 'none';
+    adminForm.style.display = 'block';
+  }
+
+  function showUser() {
+    adminForm.style.display = 'none';
+    if (userForm) userForm.style.display = '';
+    if (otherWays) otherWays.style.display = '';
+    if (regEntry) regEntry.style.display = '';
+    if (roleSwitch) roleSwitch.parentElement.style.display = '';
+    if (agreeBox) agreeBox.style.display = '';
+  }
+
+  if (roleSwitch) roleSwitch.addEventListener('click', showAdmin);
+  if (backLink) backLink.addEventListener('click', showUser);
+
+  adminForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var u = document.getElementById('bzy_admin_account').value.trim();
+    var p = document.getElementById('bzy_admin_password').value.trim();
+    var err = document.getElementById('bzy_admin_error');
+    if (!u || !p) { err.textContent = '请输入账号和密码'; return; }
+    fetch('http://localhost:8503/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u, password: p })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.code !== 0) { err.textContent = j.msg || '登录失败'; return; }
+        localStorage.setItem('bzy_admin_token', j.data.token);
+        localStorage.setItem('bzy_admin_name', j.data.nickname);
+        location.href = 'admin.html';
+      })
+      .catch(function () { err.textContent = '网络错误，请确认后端已启动'; });
+  });
+})();
+</script>
 
     <!-- 冒泡提示 -->
     <div class="bzy-toast" data-bzy-toastbox></div>
