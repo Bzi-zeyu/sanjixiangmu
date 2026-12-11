@@ -323,7 +323,14 @@
   };
 
   // 未登录：隐藏后台内容，显示登录框
+  // 但如果当前是普通用户（bzy_user_v1），则直接跳回前台并提示，不能让普通用户进后台
   if (!window.BZY_ADMIN_TOKEN) {
+    var bzy_userSession = null;
+    try { bzy_userSession = JSON.parse(localStorage.getItem('bzy_user_v1')); } catch (e) {}
+    if (bzy_userSession && bzy_userSession.account) {
+      alert('普通用户账号无权访问后台管理，请使用管理员账号登录');
+      location.replace('index.html');
+    }
     document.addEventListener('DOMContentLoaded', function () {
       var frame = document.querySelector('.bzy-admin-frame');
       if (frame) frame.style.display = 'none';
